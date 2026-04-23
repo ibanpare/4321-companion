@@ -1,0 +1,39 @@
+# Source novel — fair-use posture: never committed. Obtain your own copy (see README).
+*.fb2
+source.fb2
+
+# Raw chapter text, split from the .fb2. Spoiler-safety: never committed.
+content/raw-chapters/
+
+# Pipeline cache (content-hash keyed; per-developer)
+.cache/
+
+# Astro build artifacts
+dist/
+.astro/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+
+# Env + local config
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# gstack scratch (per-project artifacts, not source)
+.gstack/

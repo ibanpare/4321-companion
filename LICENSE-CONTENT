@@ -1,0 +1,45 @@
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+(CC BY-NC-SA 4.0)
+
+Copyright (c) 2026 Ivan Parenti
+
+Scope: this license covers the chapter notes, summaries, structured facts,
+and any narrative or critical text authored for this project — everything
+under `content/chapters/` and `content/origin/`. It does NOT cover the source
+code, which is licensed separately under MIT (see `LICENSE`).
+
+You are free to:
+  Share   — copy and redistribute the material in any medium or format
+  Adapt   — remix, transform, and build upon the material
+
+Under the following terms:
+  Attribution   — You must give appropriate credit, provide a link to the
+                  license, and indicate if changes were made. You may do so
+                  in any reasonable manner, but not in any way that suggests
+                  the licensor endorses you or your use.
+  NonCommercial — You may not use the material for commercial purposes.
+  ShareAlike    — If you remix, transform, or build upon the material, you
+                  must distribute your contributions under the same license
+                  as the original.
+  No additional restrictions — You may not apply legal terms or technological
+                  measures that legally restrict others from doing anything
+                  the license permits.
+
+Full legal text: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+Human-readable deed: https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+---
+
+Notes on attribution
+
+The chapter notes in this repository are derivative critical commentary on
+Paul Auster's novel "4 3 2 1" (2017, Henry Holt and Co.). This repository
+distributes only summaries, structured facts, and limited quotation for
+educational and critical purposes under a good-faith fair-use posture; it
+does NOT distribute the source text of the novel. Any reuse of these notes
+must preserve attribution to:
+
+  - Ivan Parenti, the notes author, under this CC BY-NC-SA 4.0 license
+  - Paul Auster and Henry Holt and Co. as the underlying work being commented on
+
+See README.md for the full fair-use statement.
