@@ -1,1 +1,42 @@
 @import "tailwindcss";
+
+:root {
+  color-scheme: light;
+
+  --cream: #F3EBD8;
+  --ink: #1A1613;
+  --muted: #6B5E4F;
+  --hairline: rgba(26, 22, 19, 0.18);
+  --hairline-strong: rgba(26, 22, 19, 0.40);
+
+  --f1: #8A6A3B;
+  --f2: #A23B2A;
+  --f3: #2E5C4E;
+  --f4: #3C4A6B;
+
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+html,
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+body {
+  font-size: 17px;
+  line-height: 1.6;
+  font-feature-settings: "lnum" 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--font-mono);
+}
