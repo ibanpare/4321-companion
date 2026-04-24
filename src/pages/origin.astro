@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import { origin } from '../data/samples';
+---
+
+<Base title="Origin">
+  <main class="origin">
+    <p class="eyebrow">Chapter {origin.chapter} — Origin</p>
+    <h1 class="display">Before the four.</h1>
+    <p class="summary">{origin.summary}</p>
+    <hr class="rule" />
+    <p class="tail">
+      <a href="/chapter/1-1">Continue to chapter 1.1 →</a>
+    </p>
+  </main>
+</Base>
+
+<style>
+  .origin {
+    max-width: 72ch;
+    margin: 96px auto;
+    padding: 0 24px;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-size: 48px;
+    font-weight: 450;
+    line-height: 1.05;
+    font-variation-settings: 'opsz' 80, 'SOFT' 30;
+    margin-bottom: 24px;
+  }
+
+  .summary {
+    font-size: 19px;
+    line-height: 1.55;
+    margin-bottom: 48px;
+  }
+
+  .rule {
+    border: 0;
+    border-top: 1px solid var(--hairline-strong);
+    margin: 48px 0;
+  }
+
+  .tail {
+    font-size: 17px;
+    color: var(--muted);
+  }
+
+  .tail a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+</style>

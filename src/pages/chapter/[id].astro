@@ -1,0 +1,227 @@
+---
+import Base from '../../layouts/Base.astro';
+import { fergusons, fergusonBySlug } from '../../data/samples';
+import type { FergusonSample } from '../../data/samples';
+
+export function getStaticPaths() {
+  return fergusons.map((f) => ({
+    params: { id: f.chapter.replace('.', '-') },
+    props: { ferguson: f },
+  }));
+}
+
+const { ferguson } = Astro.props as { ferguson: FergusonSample };
+
+const fergusonLabel = `Ferguson ${ferguson.ferguson}`;
+const meta = [
+  ferguson.age !== null ? `Age ${ferguson.age}` : null,
+  ferguson.year !== null ? String(ferguson.year) : null,
+  ferguson.location,
+]
+  .filter(Boolean)
+  .join(' · ');
+
+const familyLines: Array<{ key: string; value: string }> = [];
+if (ferguson.family.father) {
+  familyLines.push({ key: 'Father', value: ferguson.family.father });
+}
+if (ferguson.family.mother) {
+  familyLines.push({ key: 'Mother', value: ferguson.family.mother });
+}
+ferguson.family.siblings_and_cousins.forEach((s) => {
+  familyLines.push({ key: s.relation, value: `${s.name}${s.status ? ` · ${s.status}` : ''}` });
+});
+if (ferguson.partner) {
+  familyLines.push({ key: 'Partner', value: ferguson.partner });
+}
+---
+
+<Base title={`Chapter ${ferguson.chapter}`}>
+  <main class="chapter" data-ferguson={ferguson.ferguson} data-chapter={ferguson.chapter}>
+    <article>
+      <p class="eyebrow">Chapter {ferguson.chapter}</p>
+
+      <header class="hero">
+        <div class="rule" aria-hidden="true"></div>
+        <div class="hero-text">
+          <p class="ferguson-label">{fergusonLabel}</p>
+          <p class="numeral">{ferguson.ferguson}</p>
+          {meta && <p class="meta">{meta}</p>}
+        </div>
+      </header>
+
+      <section class="summary-block">
+        <h2 class="heading">Where he is</h2>
+        <p class="summary">{ferguson.summary}</p>
+      </section>
+
+      {ferguson.key_events.length > 0 && (
+        <section class="events-block">
+          <h2 class="heading">Key events</h2>
+          <ul class="events">
+            {ferguson.key_events.map((e) => (
+              <li>{e}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {familyLines.length > 0 && (
+        <section class="family-block">
+          <h2 class="heading">Family</h2>
+          <dl class="family">
+            {familyLines.map((line) => (
+              <>
+                <dt>{line.key}</dt>
+                <dd>{line.value}</dd>
+              </>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      <nav class="tail">
+        <a href={`/divergence/${ferguson.part}-${ferguson.ferguson}`}>
+          See how the other 3 Fergusons are doing →
+        </a>
+      </nav>
+    </article>
+  </main>
+</Base>
+
+<style define:vars={{ fergusonAccent: `var(--f${Astro.props.ferguson.ferguson})` }}>
+  .chapter {
+    max-width: 64ch;
+    margin: 64px auto 96px;
+    padding: 0 24px 0 40px;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: 1.5px 1fr;
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+
+  .rule {
+    background: var(--fergusonAccent);
+    align-self: stretch;
+  }
+
+  .ferguson-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .numeral {
+    font-family: var(--font-display);
+    font-size: 64px;
+    font-weight: 400;
+    line-height: 1;
+    font-variation-settings: 'opsz' 120, 'SOFT' 40;
+    color: var(--fergusonAccent);
+    margin-bottom: 16px;
+  }
+
+  .meta {
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .summary-block,
+  .events-block,
+  .family-block {
+    margin-bottom: 32px;
+  }
+
+  .heading {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 450;
+    line-height: 1.2;
+    font-variation-settings: 'opsz' 40;
+    margin-bottom: 16px;
+  }
+
+  .summary {
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  .events {
+    list-style: none;
+    padding: 0;
+  }
+
+  .events li {
+    font-size: 15px;
+    line-height: 1.55;
+    padding-left: 16px;
+    position: relative;
+    margin-bottom: 8px;
+  }
+
+  .events li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+  }
+
+  .family {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 16px;
+    line-height: 1.7;
+  }
+
+  .family dt {
+    font-size: 14px;
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  .family dd {
+    font-size: 14px;
+  }
+
+  .tail {
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .tail a {
+    font-size: 15px;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 100ms ease-out;
+  }
+
+  .tail a:hover {
+    text-decoration-color: var(--fergusonAccent);
+  }
+
+  .tail a:focus-visible {
+    outline: 2px solid var(--fergusonAccent);
+    outline-offset: 2px;
+    border-radius: 0;
+  }
+</style>
