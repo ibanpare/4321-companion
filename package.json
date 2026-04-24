@@ -14,11 +14,19 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "split-fb2": "bun run scripts/split-fb2.ts"
+    "split-fb2": "bun run scripts/split-fb2.ts",
+    "generate-notes": "bun run scripts/pipeline/generate-notes.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.4",
     "astro": "^6.1.9",
-    "tailwindcss": "^4.2.4"
+    "tailwindcss": "^4.2.4",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.5",
+    "yaml": "^2.8.3"
   }
 }

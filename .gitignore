@@ -20,6 +20,9 @@ yarn-error.log*
 pnpm-debug.log*
 .pnpm-store/
 
+# Bun lockfile — npm is canonical for this project
+bun.lock
+
 # Env + local config
 .env
 .env.*
