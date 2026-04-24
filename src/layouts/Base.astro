@@ -1,0 +1,46 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+
+const pageTitle = title ? `${title} — 4 3 2 1 Companion` : '4 3 2 1 Companion';
+const pageDescription =
+  description ?? 'Open-source companion for Paul Auster’s 4 3 2 1. Strict spoiler wall. Four parallel lives.';
+
+// Unfurl hardening: any per-chapter route ships noindex + generic OG tags so a
+// shared link can never leak plot points via a social preview. See DESIGN.md
+// → "Spoiler Wall" and the approved build plan.
+const path = Astro.url.pathname;
+const noindex = path.startsWith('/chapter/') || path.startsWith('/divergence/');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:title" content="4 3 2 1 Companion" />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="4 3 2 1 Companion" />
+    <meta name="twitter:description" content={pageDescription} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

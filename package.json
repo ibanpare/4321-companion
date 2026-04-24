@@ -1,0 +1,24 @@
+{
+  "name": "4321-companion-app",
+  "description": "Open-source companion web app for Paul Auster's 4 3 2 1 — strict spoiler wall + four-life divergence view.",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "split-fb2": "bun run scripts/split-fb2.ts"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.2.4",
+    "astro": "^6.1.9",
+    "tailwindcss": "^4.2.4"
+  }
+}
