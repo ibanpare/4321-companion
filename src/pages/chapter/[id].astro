@@ -1,16 +1,23 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { fergusons, fergusonBySlug } from '../../data/samples';
-import type { FergusonSample } from '../../data/samples';
+import type { FergusonChapter } from '../../schemas/chapter';
 
-export function getStaticPaths() {
-  return fergusons.map((f) => ({
-    params: { id: f.chapter.replace('.', '-') },
-    props: { ferguson: f },
+type ResolvedFerguson = FergusonChapter & { ferguson: 1 | 2 | 3 | 4 };
+
+export async function getStaticPaths() {
+  const all = await getCollection('chapters');
+  const fergusons = all.filter(
+    (e): e is typeof e & { data: ResolvedFerguson } =>
+      e.data.chapter_type === 'ferguson' && e.data.ferguson !== null
+  );
+  return fergusons.map((entry) => ({
+    params: { id: entry.data.chapter.replace('.', '-') },
+    props: { ferguson: entry.data },
   }));
 }
 
-const { ferguson } = Astro.props as { ferguson: FergusonSample };
+const { ferguson } = Astro.props as { ferguson: ResolvedFerguson };
 
 const fergusonLabel = `Ferguson ${ferguson.ferguson}`;
 const meta = [

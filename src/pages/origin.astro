@@ -1,6 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import { origin } from '../data/samples';
+
+// Origin (chapter 1.0) content is not yet authored. Until the pipeline emits
+// content/chapters/1-0.md, this route renders a placeholder summary.
+const origin = {
+  chapter: '1.0',
+  part: 1,
+  summary:
+    'A Jewish immigrant named Isaac Reznikoff arrives at Ellis Island in 1900. An official, unable to parse the Russian, renames him Ichabod Ferguson. Ichabod moves to Newark, marries, and fathers Stanley, who grows up to marry Rose Adler. In the novel’s single line of shared time, Rose gives birth to Archibald Isaac Ferguson on March 3, 1947. From this one beginning the narrative splits into four.',
+} as const;
 ---
 
 <Base title="Origin">

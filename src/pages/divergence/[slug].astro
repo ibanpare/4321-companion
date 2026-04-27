@@ -1,19 +1,36 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { fergusons, fergusonsAtPart, fergusonBySlug } from '../../data/samples';
-import type { FergusonSample } from '../../data/samples';
+import type { FergusonChapter } from '../../schemas/chapter';
 
-export function getStaticPaths() {
+type ResolvedFerguson = FergusonChapter & { ferguson: 1 | 2 | 3 | 4 };
+
+export async function getStaticPaths() {
+  const all = await getCollection('chapters');
+  const fergusons = all
+    .filter(
+      (e): e is typeof e & { data: ResolvedFerguson } =>
+        e.data.chapter_type === 'ferguson' && e.data.ferguson !== null
+    )
+    .map((e) => e.data);
+
   return fergusons.map((f) => ({
     params: { slug: f.chapter.replace('.', '-') },
-    props: { slug: f.chapter.replace('.', '-'), part: f.part },
+    props: {
+      slug: f.chapter.replace('.', '-'),
+      part: f.part,
+      siblings: fergusons.filter((x) => x.part === f.part),
+      anchor: f,
+    },
   }));
 }
 
-const { slug, part } = Astro.props as { slug: string; part: number };
-
-const columnFergusons = fergusonsAtPart(part);
-const anchor = fergusonBySlug(slug) ?? columnFergusons[0];
+const { anchor, siblings } = Astro.props as {
+  slug: string;
+  part: number;
+  siblings: ResolvedFerguson[];
+  anchor: ResolvedFerguson;
+};
 
 const timeAnchor =
   anchor.age !== null && anchor.year !== null
@@ -22,8 +39,8 @@ const timeAnchor =
       ? String(anchor.year)
       : '';
 
-const byFerguson: Record<number, FergusonSample | undefined> = {};
-for (const f of columnFergusons) byFerguson[f.ferguson] = f;
+const byFerguson: Record<number, ResolvedFerguson | undefined> = {};
+for (const f of siblings) byFerguson[f.ferguson] = f;
 ---
 
 <Base title={`Divergence — chapter ${anchor.chapter}`}>
