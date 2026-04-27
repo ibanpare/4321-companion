@@ -227,12 +227,24 @@ for (const f of siblings) byFerguson[f.ferguson] = f;
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
+    transition: text-decoration-color 100ms ease-out;
   }
+
+  .f1 .col-tail a:hover { text-decoration-color: var(--f1); }
+  .f2 .col-tail a:hover { text-decoration-color: var(--f2); }
+  .f3 .col-tail a:hover { text-decoration-color: var(--f3); }
+  .f4 .col-tail a:hover { text-decoration-color: var(--f4); }
 
   .f1 .col-tail a:focus-visible { outline: 2px solid var(--f1); outline-offset: 1px; }
   .f2 .col-tail a:focus-visible { outline: 2px solid var(--f2); outline-offset: 1px; }
   .f3 .col-tail a:focus-visible { outline: 2px solid var(--f3); outline-offset: 1px; }
   .f4 .col-tail a:focus-visible { outline: 2px solid var(--f4); outline-offset: 1px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .col-tail a {
+      transition: none;
+    }
+  }
 
   .col-empty {
     font-size: 14px;
