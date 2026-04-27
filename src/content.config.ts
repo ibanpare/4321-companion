@@ -3,7 +3,8 @@ import { glob } from 'astro/loaders';
 import { chapterSchema } from './schemas/chapter';
 
 const chapters = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './content/chapters' }),
+  // Non-recursive so the loader skips _escalations/ and any future _scratch dirs.
+  loader: glob({ pattern: '*.md', base: './content/chapters' }),
   schema: chapterSchema,
 });
 
