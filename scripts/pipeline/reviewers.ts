@@ -39,17 +39,17 @@ Nothing else. No prose.`;
 
 export const spoilerCheckReviewer: LLMReviewer = {
   name: 'spoiler-check',
-  async review({ draft, rawChapter, originText, callClaude }) {
+  async review({ draft, rawChapter, priorFacts, callClaude }) {
     const user = `DRAFT SUMMARY (JSON):
 ${JSON.stringify(draft, null, 2)}
 
-PRIOR-CHAPTER CONTEXT (raw text of chapter 1.0):
-${originText}
+PRIOR-CHAPTER CONTEXT (origin plus same-Ferguson prior chapters):
+${priorFacts}
 
 RAW TEXT of the chapter being summarised:
 ${rawChapter}
 
-Does the draft reference any person, place, or event not introduced by the end of the raw chapter above? Respond with the JSON verdict only.`;
+Does the draft reference any person, place, or event not introduced by the end of the raw chapter above (or already established in the prior-chapter context)? Respond with the JSON verdict only.`;
     const result = await callClaude({
       model: REVIEWER_MODEL,
       systemPrompt: SPOILER_CHECK_SYSTEM,
@@ -63,12 +63,12 @@ Does the draft reference any person, place, or event not introduced by the end o
 
 export const factCheckReviewer: LLMReviewer = {
   name: 'fact-check',
-  async review({ draft, rawChapter, originText, callClaude }) {
+  async review({ draft, rawChapter, priorFacts, callClaude }) {
     const user = `DRAFT SUMMARY (JSON):
 ${JSON.stringify(draft, null, 2)}
 
-PRIOR-CHAPTER CONTEXT (raw text of chapter 1.0):
-${originText}
+PRIOR-CHAPTER CONTEXT (origin plus same-Ferguson prior chapters):
+${priorFacts}
 
 RAW TEXT of the chapter being summarised:
 ${rawChapter}

@@ -9,7 +9,6 @@ import { SCHEMA_VERSION } from '../../src/schemas/chapter';
 import type { CallClaude } from '../../scripts/pipeline/claude';
 
 const RAW_CHAPTER = 'sample raw chapter text — age 6, Maplewood, prosperous.';
-const ORIGIN_TEXT = 'sample origin text — Stanley arrives, Archibald born 1947.';
 const PRIOR_FACTS = '- Stanley Ferguson married Rose Adler.\n- Archibald born 1947-03-03.';
 
 function tmpWorkspace(): {
@@ -67,7 +66,6 @@ describe('runPipeline', () => {
     const result = await runPipeline({
       chapterId: '1.1',
       rawChapter: RAW_CHAPTER,
-      originText: ORIGIN_TEXT,
       priorFacts: PRIOR_FACTS,
       callClaude: alwaysFailing,
       outputDir: ws.outputDir,
@@ -93,6 +91,7 @@ describe('runPipeline', () => {
     writeFileSync(chapterPath, '---\nchapter: 1.1\n---\n');
     const hash = contentHash({
       rawChapter: RAW_CHAPTER,
+      priorFacts: PRIOR_FACTS,
       promptVersion: PROMPT_VERSION,
       schemaVersion: SCHEMA_VERSION,
       modelVersion: MODEL_VERSION,
@@ -112,7 +111,6 @@ describe('runPipeline', () => {
     const result = await runPipeline({
       chapterId: '1.1',
       rawChapter: RAW_CHAPTER,
-      originText: ORIGIN_TEXT,
       priorFacts: PRIOR_FACTS,
       callClaude: throwingLLM,
       outputDir: ws.outputDir,
@@ -141,7 +139,6 @@ describe('runPipeline', () => {
     const result = await runPipeline({
       chapterId: '1.1',
       rawChapter: RAW_CHAPTER,
-      originText: ORIGIN_TEXT,
       priorFacts: PRIOR_FACTS,
       callClaude: validLLM,
       outputDir: ws.outputDir,
@@ -176,7 +173,6 @@ describe('runPipeline', () => {
     const result = await runPipeline({
       chapterId: '1.1',
       rawChapter: RAW_CHAPTER,
-      originText: ORIGIN_TEXT,
       priorFacts: PRIOR_FACTS,
       callClaude: recoveringLLM,
       outputDir: ws.outputDir,

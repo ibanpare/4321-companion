@@ -4,7 +4,7 @@ import { dirname } from 'node:path';
 
 const CACHE_PATH = '.cache/pipeline.json';
 
-export const PROMPT_VERSION = 'author-reviewers/2';
+export const PROMPT_VERSION = 'author-reviewers/3';
 export const MODEL_VERSION = 'opus-4-7+sonnet-4-6/1';
 
 type CacheEntry = {
@@ -17,12 +17,15 @@ type CacheFile = Record<string, CacheEntry>;
 
 export function contentHash(parts: {
   rawChapter: string;
+  priorFacts: string;
   promptVersion: string;
   schemaVersion: string;
   modelVersion: string;
 }): string {
   const h = createHash('sha256');
   h.update(parts.rawChapter);
+  h.update('\0');
+  h.update(parts.priorFacts);
   h.update('\0');
   h.update(parts.promptVersion);
   h.update('\0');

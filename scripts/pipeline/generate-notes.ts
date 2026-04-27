@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { callClaudeViaCLI } from './claude';
 import { runPipeline } from './pipeline';
+import { priorFactsForChapter } from './prior-facts';
 import { defaultReviewers } from './reviewers';
 
 function usage(): never {
@@ -34,15 +35,16 @@ async function main(): Promise<void> {
 
   const rawChapter = readRaw(chapterId);
   const originText = readRaw('1.0');
-  const priorFacts = originText;
+  const priorFacts = priorFactsForChapter(chapterId, originText);
 
-  console.log(`[generate-notes] chapter ${chapterId} — ${rawChapter.length} chars raw, starting pipeline…`);
+  console.log(
+    `[generate-notes] chapter ${chapterId} — ${rawChapter.length} chars raw, ${priorFacts.length} chars prior facts, starting pipeline…`,
+  );
 
   const result = await runPipeline({
     chapterId,
     rawChapter,
     priorFacts,
-    originText,
     callClaude: callClaudeViaCLI,
     llmReviewers: defaultReviewers,
   });

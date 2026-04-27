@@ -13,7 +13,6 @@ export type PipelineOptions = {
   chapterId: string;
   rawChapter: string;
   priorFacts: string;
-  originText: string;
   callClaude: CallClaude;
   outputDir?: string;
   escalationDir?: string;
@@ -37,7 +36,7 @@ export type LLMReviewer = {
     chapterId: string;
     draft: ChapterData;
     rawChapter: string;
-    originText: string;
+    priorFacts: string;
     callClaude: CallClaude;
   }): Promise<ReviewerFailure | null>;
 };
@@ -60,7 +59,6 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
     chapterId,
     rawChapter,
     priorFacts,
-    originText,
     callClaude,
     outputDir = 'content/chapters',
     escalationDir,
@@ -72,6 +70,7 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
 
   const hash = contentHash({
     rawChapter,
+    priorFacts,
     promptVersion: PROMPT_VERSION,
     schemaVersion: SCHEMA_VERSION,
     modelVersion: MODEL_VERSION,
@@ -142,7 +141,7 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
           chapterId,
           draft: validated,
           rawChapter,
-          originText,
+          priorFacts,
           callClaude,
         });
         if (failure) failures.push(failure);
