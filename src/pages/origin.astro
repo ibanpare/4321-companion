@@ -9,6 +9,20 @@ const origin = {
   summary:
     'A Jewish immigrant named Isaac Reznikoff arrives at Ellis Island in 1900. An official, unable to parse the Russian, renames him Ichabod Ferguson. Ichabod moves to Newark, marries, and fathers Stanley, who grows up to marry Rose Adler. In the novel’s single line of shared time, Rose gives birth to Archibald Isaac Ferguson on March 3, 1947. From this one beginning the narrative splits into four.',
 } as const;
+
+// Position picker options. Ordinals match chapterOrdinal() in src/lib/redact.ts:
+// origin = 0, 1.1 = 1, 1.2 = 2, ..., 2.4 = 8.
+const positionOptions = [
+  { value: 0, label: 'Origin only — haven’t started Part 1' },
+  { value: 1, label: 'Through chapter 1.1' },
+  { value: 2, label: 'Through chapter 1.2' },
+  { value: 3, label: 'Through chapter 1.3' },
+  { value: 4, label: 'Through chapter 1.4 — end of Part 1' },
+  { value: 5, label: 'Through chapter 2.1' },
+  { value: 6, label: 'Through chapter 2.2' },
+  { value: 7, label: 'Through chapter 2.3' },
+  { value: 8, label: 'Through chapter 2.4 — end of Part 2' },
+];
 ---
 
 <Base title="Origin">
@@ -16,12 +30,63 @@ const origin = {
     <p class="eyebrow">Chapter {origin.chapter} — Origin</p>
     <h1 class="display">Before the four.</h1>
     <p class="summary">{origin.summary}</p>
+
+    <section class="position-picker" aria-labelledby="position-heading">
+      <h2 id="position-heading" class="picker-heading">Where are you in the book?</h2>
+      <p class="picker-help">
+        Pick the last chapter you’ve read. We’ll keep everything past that
+        point under a hash redaction until you tap to reveal.
+      </p>
+      <form id="position-form" class="picker-form">
+        <label class="picker-label" for="position-select">Reader position</label>
+        <select id="position-select" name="position" class="picker-select">
+          {positionOptions.map((opt) => (
+            <option value={opt.value}>{opt.label}</option>
+          ))}
+        </select>
+        <button type="submit" class="picker-save">Save</button>
+        <span id="position-status" class="picker-status" role="status" aria-live="polite"></span>
+      </form>
+    </section>
+
     <hr class="rule" />
     <p class="tail">
       <a href="/chapter/1-1">Continue to chapter 1.1 →</a>
     </p>
   </main>
 </Base>
+
+<script>
+  const STORAGE_KEY = '4321:rp';
+  const select = document.getElementById('position-select') as HTMLSelectElement | null;
+  const form = document.getElementById('position-form') as HTMLFormElement | null;
+  const status = document.getElementById('position-status');
+
+  if (select && form && status) {
+    try {
+      const cur = Number.parseInt(localStorage.getItem(STORAGE_KEY) ?? '0', 10);
+      if (Number.isFinite(cur) && cur >= 0 && cur <= 8) {
+        select.value = String(cur);
+      }
+    } catch {
+      /* private mode */
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const val = Number.parseInt(select.value, 10);
+      if (!Number.isFinite(val)) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, String(val));
+        document.documentElement.dataset.rp = String(val);
+        status.textContent =
+          val === 0 ? 'Saved. Origin only — chapters stay redacted.' : `Saved at ordinal ${val}.`;
+      } catch {
+        status.textContent = 'Could not save (browser blocked storage).';
+      }
+    });
+  }
+</script>
 
 <style>
   .origin {
@@ -54,6 +119,101 @@ const origin = {
     margin-bottom: 48px;
   }
 
+  .position-picker {
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    padding: 32px 0;
+    margin-bottom: 48px;
+  }
+
+  .picker-heading {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 450;
+    line-height: 1.2;
+    font-variation-settings: 'opsz' 40;
+    margin-bottom: 12px;
+  }
+
+  .picker-help {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--muted);
+    margin-bottom: 24px;
+    max-width: 56ch;
+  }
+
+  .picker-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .picker-label {
+    /* visually hidden but kept for screen readers */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .picker-select {
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--cream);
+    border: 1px solid var(--hairline-strong);
+    border-radius: 0;
+    padding: 12px 16px;
+    min-height: 44px;
+    appearance: auto;
+  }
+
+  .picker-select:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .picker-save {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    padding: 12px 20px;
+    min-height: 44px;
+    cursor: pointer;
+    transition: background-color 100ms ease-out;
+  }
+
+  .picker-save:hover {
+    background: var(--ink);
+    color: var(--cream);
+  }
+
+  .picker-save:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .picker-status {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    margin-left: 8px;
+  }
+
   .rule {
     border: 0;
     border-top: 1px solid var(--hairline-strong);
@@ -70,5 +230,11 @@ const origin = {
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .picker-save {
+      transition: none;
+    }
   }
 </style>

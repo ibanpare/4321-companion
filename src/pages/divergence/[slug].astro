@@ -1,6 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Redacted from '../../components/Redacted.astro';
+import { buildRedactedBlock, chapterOrdinal } from '../../lib/redact';
 import type { FergusonChapter } from '../../schemas/chapter';
 
 type ResolvedFerguson = FergusonChapter & { ferguson: 1 | 2 | 3 | 4 };
@@ -63,14 +65,25 @@ for (const f of siblings) byFerguson[f.ferguson] = f;
               {f ? (
                 <>
                   {f.location && <p class="col-meta">{f.location}</p>}
-                  <p class="col-summary">{f.summary}</p>
-                  {f.key_events.length > 0 && (
-                    <ul class="col-events">
-                      {f.key_events.map((e) => (
-                        <li>{e}</li>
-                      ))}
-                    </ul>
-                  )}
+                  <Redacted
+                    chapter={f.chapter}
+                    cidx={chapterOrdinal(f.chapter)}
+                    label={`Ferguson ${id}, ${f.chapter}`}
+                  >
+                    <Fragment slot="real">
+                      <p class="col-summary" data-chapter={f.chapter}>{f.summary}</p>
+                      {f.key_events.length > 0 && (
+                        <ul class="col-events" data-chapter={f.chapter}>
+                          {f.key_events.map((e) => (
+                            <li>{e}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </Fragment>
+                    <Fragment slot="redacted">
+                      {buildRedactedBlock(f.summary, f.key_events)}
+                    </Fragment>
+                  </Redacted>
                   <p class="col-tail">
                     <a href={`/chapter/${f.chapter.replace('.', '-')}`}>
                       Read chapter {f.chapter} →

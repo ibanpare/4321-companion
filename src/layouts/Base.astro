@@ -47,6 +47,41 @@ const noindex = path.startsWith('/chapter/') || path.startsWith('/divergence/');
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="4 3 2 1 Companion" />
     <meta name="twitter:description" content={pageDescription} />
+
+    {/*
+      Spoiler-wall pre-paint: read reader position from localStorage and
+      inject CSS rules so revealed chapters render with real prose visible
+      from the very first frame. Runs synchronously before body parses to
+      avoid FOUC. See src/lib/redact.ts and src/components/Redacted.astro.
+    */}
+    <script is:inline>
+      (function () {
+        try {
+          var pos = parseInt(localStorage.getItem('4321:rp'), 10) || 0;
+          document.documentElement.dataset.rp = String(pos);
+          if (pos < 1) return;
+          var attrs = [];
+          for (var i = 1; i <= pos; i++) {
+            attrs.push('[data-cidx="' + i + '"]');
+          }
+          // :where() collapses the cidx attribute group into a single selector
+          // so the descendant combinator applies to every match, not just the
+          // last comma-separated alternative.
+          var match = '.redacted-block:where(' + attrs.join(',') + ')';
+          // !important is needed because Astro scopes the Redacted component's
+          // styles with a class hash that out-specifies a hand-written global
+          // selector; pre-paint must force the revealed state regardless.
+          var rules =
+            match + ' .redacted-real{opacity:1!important;pointer-events:auto!important}' +
+            match + ' .redacted-mono{display:none!important}' +
+            match + ' .reveal-btn{display:none!important}' +
+            match + ' .reveal-note{display:block!important}';
+          var style = document.createElement('style');
+          style.textContent = rules;
+          document.head.appendChild(style);
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
@@ -71,6 +106,62 @@ const noindex = path.startsWith('/chapter/') || path.startsWith('/divergence/');
         <span>Not affiliated with Paul Auster or his publishers.</span>
       </p>
     </footer>
+
+    <script>
+      // Spoiler-wall tap-to-reveal. Click on any .reveal-btn flips its
+      // parent .redacted-block to .is-revealed (the component's CSS handles
+      // the 200ms crossfade) and bumps the localStorage reader-position
+      // monotonically. The position-picker submit on /origin uses the same
+      // storage key, so manual selection and tap-to-reveal stay in sync.
+      const STORAGE_KEY = '4321:rp';
+
+      function readPosition(): number {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const n = raw === null ? 0 : Number.parseInt(raw, 10);
+          return Number.isFinite(n) && n >= 0 ? n : 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      function writePosition(n: number): void {
+        try {
+          localStorage.setItem(STORAGE_KEY, String(n));
+          document.documentElement.dataset.rp = String(n);
+        } catch {
+          /* private mode / quota — silent */
+        }
+      }
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      document.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const btn = target.closest('.reveal-btn');
+        if (!btn) return;
+        const block = btn.closest('.redacted-block');
+        if (!(block instanceof HTMLElement)) return;
+        const cidxAttr = block.dataset.cidx;
+        const cidx = cidxAttr ? Number.parseInt(cidxAttr, 10) : NaN;
+        if (!Number.isFinite(cidx)) return;
+        block.classList.add('is-revealed');
+        // Wait for the 200ms opacity crossfade to finish, then drop the
+        // mono redaction from layout so the real prose's natural height
+        // determines the section size and no empty space remains.
+        const mono = block.querySelector('.redacted-mono');
+        if (mono instanceof HTMLElement) {
+          const cleanup = () => {
+            mono.style.display = 'none';
+          };
+          if (reduceMotion) cleanup();
+          else window.setTimeout(cleanup, 220);
+        }
+        const current = readPosition();
+        if (cidx > current) writePosition(cidx);
+      });
+    </script>
 
     <style is:global>
       body {

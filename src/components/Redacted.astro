@@ -1,0 +1,158 @@
+---
+/**
+ * Spoiler-wall block. Renders the structured chapter prose (slot="real")
+ * stacked underneath the mono hash redaction (slot="redacted") inside a
+ * grid cell so a reveal triggers a 200ms opacity crossfade with no layout
+ * shift. The pre-paint script in Base.astro decides which side shows
+ * before first paint by reading localStorage. The post-load handler
+ * upgrades a tap on the reveal button into both a state change and a
+ * monotonic position update.
+ *
+ * data-cidx is the reading-order ordinal (see chapterOrdinal in
+ * src/lib/redact.ts). data-chapter is preserved for the structural E2E
+ * selector commitment in the design doc.
+ */
+interface Props {
+  chapter: string;
+  cidx: number;
+  label?: string;
+}
+
+const { chapter, cidx, label } = Astro.props;
+const buttonText = label ?? `Chapter ${chapter}`;
+const ariaLabel = `Reveal ${buttonText} — only do this if you have read past this point`;
+---
+
+<div class="redacted-block" data-chapter={chapter} data-cidx={cidx}>
+  <div class="redacted-stacker">
+    <div class="redacted-real">
+      <slot name="real" />
+    </div>
+    <div class="redacted-mono" aria-hidden="true">
+      <slot name="redacted" />
+    </div>
+  </div>
+  <button
+    type="button"
+    class="reveal-btn"
+    aria-label={ariaLabel}
+    data-reveal-for={chapter}
+  >
+    <span class="reveal-btn-label">{buttonText}</span>
+    <span class="reveal-btn-hint">tap if you’ve read past this point</span>
+  </button>
+  <p class="reveal-note">
+    You revealed this — close the tab if you didn’t mean to.
+  </p>
+</div>
+
+<style>
+  .redacted-block {
+    display: block;
+  }
+
+  .redacted-stacker {
+    display: grid;
+  }
+
+  .redacted-stacker > * {
+    grid-area: 1 / 1;
+    transition: opacity 200ms ease-out;
+  }
+
+  /* Default state (also the no-JS state): redaction visible, real prose hidden */
+  .redacted-real {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .redacted-mono {
+    opacity: 1;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--muted);
+    /* Preserve newlines from the source pre block */
+    white-space: pre-wrap;
+    word-break: break-word;
+    user-select: none;
+  }
+
+  /* Revealed: real prose visible, redaction faded out */
+  .redacted-block.is-revealed .redacted-real {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .redacted-block.is-revealed .redacted-mono {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .redacted-block.is-revealed .reveal-btn {
+    display: none;
+  }
+
+  .redacted-block.is-revealed .reveal-note {
+    display: block;
+  }
+
+  /* Reveal button — mono, ink on cream, hairline border, no rounding */
+  .reveal-btn {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-top: 24px;
+    padding: 12px 20px;
+    min-height: 44px;
+    background: transparent;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 0;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 100ms ease-out;
+  }
+
+  .reveal-btn:hover {
+    background: var(--hairline);
+  }
+
+  .reveal-btn:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .reveal-btn-label {
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .reveal-btn-hint {
+    font-size: 11px;
+    line-height: 1.55;
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+
+  /* Persistent footnote shown only after reveal */
+  .reveal-note {
+    display: none;
+    margin-top: 16px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .redacted-stacker > *,
+    .reveal-btn {
+      transition: none;
+    }
+  }
+</style>

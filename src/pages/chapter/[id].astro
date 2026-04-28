@@ -1,6 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Redacted from '../../components/Redacted.astro';
+import { buildRedactedBlock, chapterOrdinal } from '../../lib/redact';
 import type { FergusonChapter } from '../../schemas/chapter';
 
 type ResolvedFerguson = FergusonChapter & { ferguson: 1 | 2 | 3 | 4 };
@@ -27,6 +29,9 @@ const meta = [
 ]
   .filter(Boolean)
   .join(' · ');
+
+const redactedProse = buildRedactedBlock(ferguson.summary, ferguson.key_events);
+const cidx = chapterOrdinal(ferguson.chapter);
 
 const familyLines: Array<{ key: string; value: string }> = [];
 if (ferguson.family.father) {
@@ -57,21 +62,26 @@ if (ferguson.partner) {
         </div>
       </header>
 
-      <section class="summary-block">
-        <h2 class="heading">Where he is</h2>
-        <p class="summary">{ferguson.summary}</p>
-      </section>
+      <Redacted chapter={ferguson.chapter} cidx={cidx} label={`Chapter ${ferguson.chapter}`}>
+        <Fragment slot="real">
+          <section class="summary-block" data-chapter={ferguson.chapter}>
+            <h2 class="heading">Where he is</h2>
+            <p class="summary">{ferguson.summary}</p>
+          </section>
 
-      {ferguson.key_events.length > 0 && (
-        <section class="events-block">
-          <h2 class="heading">Key events</h2>
-          <ul class="events">
-            {ferguson.key_events.map((e) => (
-              <li>{e}</li>
-            ))}
-          </ul>
-        </section>
-      )}
+          {ferguson.key_events.length > 0 && (
+            <section class="events-block" data-chapter={ferguson.chapter}>
+              <h2 class="heading">Key events</h2>
+              <ul class="events">
+                {ferguson.key_events.map((e) => (
+                  <li>{e}</li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </Fragment>
+        <Fragment slot="redacted">{redactedProse}</Fragment>
+      </Redacted>
 
       {familyLines.length > 0 && (
         <section class="family-block">
