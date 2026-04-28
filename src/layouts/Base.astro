@@ -49,6 +49,165 @@ const noindex = path.startsWith('/chapter/') || path.startsWith('/divergence/');
     <meta name="twitter:description" content={pageDescription} />
   </head>
   <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+      <a class="masthead" href="/">4321 Companion</a>
+      <nav aria-label="Primary">
+        <a href="/origin">Read</a>
+        <a href="https://github.com/ibanpare/4321-companion-app" rel="noopener">Source</a>
+      </nav>
+    </header>
+
     <slot />
+
+    <footer class="site-footer">
+      <hr aria-hidden="true" />
+      <p>
+        <span>MIT (code)</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <span>CC BY-NC-SA 4.0 (content)</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <span>Not affiliated with Paul Auster or his publishers.</span>
+      </p>
+    </footer>
+
+    <style is:global>
+      body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      body > main {
+        flex: 1;
+      }
+
+      /* Skip link — hidden offscreen until focused (visible on Tab from page load) */
+      .skip-link {
+        position: absolute;
+        top: -64px;
+        left: 24px;
+        background: var(--ink);
+        color: var(--cream);
+        padding: 12px 20px;
+        font-family: var(--font-mono);
+        font-size: 13px;
+        line-height: 1;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        z-index: 100;
+        transition: top 150ms ease-out;
+      }
+
+      .skip-link:focus,
+      .skip-link:focus-visible {
+        top: 16px;
+        outline: 2px solid var(--cream);
+        outline-offset: 2px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .skip-link {
+          transition: none;
+        }
+      }
+
+      /* Site header — slim mono utility bar */
+      .site-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 24px 32px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        line-height: 1.55;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .site-header .masthead,
+      .site-header nav a {
+        color: var(--muted);
+        text-decoration: none;
+        /* 44×44 touch target via padding without disturbing visual size */
+        padding: 14px 8px;
+        margin: -14px -8px;
+      }
+
+      .site-header .masthead {
+        margin-left: -8px;
+      }
+
+      .site-header .masthead:hover,
+      .site-header nav a:hover {
+        color: var(--ink);
+        transition: color 100ms ease-out;
+      }
+
+      .site-header .masthead:focus-visible,
+      .site-header nav a:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+      }
+
+      .site-header nav {
+        display: flex;
+        gap: 24px;
+      }
+
+      /* Site footer — hairline + license */
+      .site-footer {
+        padding: 16px 32px 24px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        line-height: 1.6;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .site-footer hr {
+        border: 0;
+        border-top: 0.5px solid var(--hairline);
+        margin: 0 0 16px;
+      }
+
+      .site-footer .dot {
+        margin: 0 8px;
+        opacity: 0.6;
+      }
+
+      @media (max-width: 480px) {
+        .site-header {
+          padding: 16px 20px;
+          font-size: 11px;
+        }
+
+        .site-header nav {
+          gap: 16px;
+        }
+
+        .site-footer {
+          padding: 16px 20px 24px;
+        }
+
+        .site-footer .dot {
+          display: none;
+        }
+
+        .site-footer p > span {
+          display: block;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .site-header .masthead,
+        .site-header nav a {
+          transition: none;
+        }
+      }
+    </style>
   </body>
 </html>

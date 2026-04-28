@@ -3,89 +3,23 @@ import Base from '../layouts/Base.astro';
 ---
 
 <Base>
-  <div class="poster">
-    <header class="utility">
-      <span class="masthead">4321 Companion</span>
-      <nav aria-label="Primary">
-        <a href="#begin">Read</a>
-        <a href="https://github.com/ibanpare/4321-companion-app" rel="noopener">Source</a>
-      </nav>
-    </header>
-
-    <main class="hero">
-      <h1 class="numerals" aria-label="4 3 2 1 Companion">
-        <span class="d d4">4</span>
-        <span class="d d3">3</span>
-        <span class="d d2">2</span>
-        <span class="d d1">1</span>
-      </h1>
-      <p class="tagline">
-        A reader’s companion to Paul Auster’s <em>4 3 2 1</em>.
-      </p>
-      <p class="cta">
-        <a id="begin" href="/origin">Begin by setting your position →</a>
-      </p>
-    </main>
-
-    <footer class="colophon">
-      <hr class="rule" aria-hidden="true" />
-      <p>
-        <span>MIT (code)</span>
-        <span class="dot" aria-hidden="true">·</span>
-        <span>CC BY-NC-SA 4.0 (content)</span>
-        <span class="dot" aria-hidden="true">·</span>
-        <span>Not affiliated with Paul Auster or his publishers.</span>
-      </p>
-    </footer>
-  </div>
+  <main id="main" class="hero">
+    <h1 class="numerals" aria-label="4 3 2 1 Companion">
+      <span class="d d4">4</span>
+      <span class="d d3">3</span>
+      <span class="d d2">2</span>
+      <span class="d d1">1</span>
+    </h1>
+    <p class="tagline">
+      A reader’s companion to Paul Auster’s <em>4 3 2 1</em>.
+    </p>
+    <p class="cta">
+      <a href="/origin">Begin by setting your position →</a>
+    </p>
+  </main>
 </Base>
 
 <style>
-  .poster {
-    min-height: 100vh;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    padding: 24px 32px;
-    gap: 24px;
-  }
-
-  /* Utility bar — slim monospace, muted, uppercase */
-  .utility {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    line-height: 1.55;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .utility nav {
-    display: flex;
-    gap: 24px;
-  }
-
-  .utility a {
-    color: var(--muted);
-    text-decoration: none;
-    /* 44×44 touch target via padding without disturbing visual size */
-    padding: 14px 8px;
-    margin: -14px -8px;
-  }
-
-  .utility a:hover {
-    color: var(--ink);
-    transition: color 100ms ease-out;
-  }
-
-  .utility a:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 2px;
-  }
-
-  /* Hero — typographic composition, vertically centered */
   .hero {
     display: flex;
     flex-direction: column;
@@ -93,6 +27,7 @@ import Base from '../layouts/Base.astro';
     align-items: center;
     gap: 48px;
     text-align: center;
+    padding: 24px 32px;
   }
 
   .numerals {
@@ -152,48 +87,16 @@ import Base from '../layouts/Base.astro';
     outline-offset: 2px;
   }
 
-  /* Colophon — hairline + license footer */
-  .colophon {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    line-height: 1.6;
-    letter-spacing: 0.04em;
-    color: var(--muted);
-    text-align: center;
+  @media (prefers-reduced-motion: reduce) {
+    .cta a {
+      transition: none;
+    }
   }
 
-  .rule {
-    border: 0;
-    border-top: 0.5px solid var(--hairline);
-    margin: 0 0 16px;
-  }
-
-  .colophon .dot {
-    margin: 0 8px;
-    opacity: 0.6;
-  }
-
-  /* Mobile — softer side padding, stack utility bar slightly tighter */
   @media (max-width: 480px) {
-    .poster {
+    .hero {
       padding: 16px 20px;
-      gap: 16px;
-    }
-
-    .utility {
-      font-size: 11px;
-    }
-
-    .utility nav {
-      gap: 16px;
-    }
-
-    .colophon .dot {
-      display: none;
-    }
-
-    .colophon p > span {
-      display: block;
+      gap: 32px;
     }
   }
 </style>
