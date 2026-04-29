@@ -1,14 +1,14 @@
 ---
+import { getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 
-// Origin (chapter 1.0) content is not yet authored. Until the pipeline emits
-// content/chapters/1-0.md, this route renders a placeholder summary.
-const origin = {
-  chapter: '1.0',
-  part: 1,
-  summary:
-    'A Jewish immigrant named Isaac Reznikoff arrives at Ellis Island in 1900. An official, unable to parse the Russian, renames him Ichabod Ferguson. Ichabod moves to Newark, marries, and fathers Stanley, who grows up to marry Rose Adler. In the novel’s single line of shared time, Rose gives birth to Archibald Isaac Ferguson on March 3, 1947. From this one beginning the narrative splits into four.',
-} as const;
+const originEntry = await getEntry('chapters', '1-0');
+if (!originEntry || originEntry.data.chapter_type !== 'origin') {
+  throw new Error(
+    'content/chapters/1-0.md is missing or has wrong chapter_type. Run `bun run scripts/pipeline/generate-notes.ts 1.0` to regenerate.'
+  );
+}
+const origin = originEntry.data;
 
 // Position picker options. Ordinals match chapterOrdinal() in src/lib/redact.ts:
 // origin = 0, 1.1 = 1, 1.2 = 2, ..., 2.4 = 8.

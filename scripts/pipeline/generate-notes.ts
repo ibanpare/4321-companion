@@ -29,13 +29,13 @@ function readRaw(chapterId: string): string {
 
 async function main(): Promise<void> {
   const chapterId = process.argv[2];
-  if (!chapterId || !/^[1-7]\.[1-4]$/.test(chapterId)) {
+  if (!chapterId || !/^[1-7]\.[0-4]$/.test(chapterId)) {
     usage();
   }
 
+  const isOrigin = chapterId === '1.0';
   const rawChapter = readRaw(chapterId);
-  const originText = readRaw('1.0');
-  const priorFacts = priorFactsForChapter(chapterId, originText);
+  const priorFacts = isOrigin ? '' : priorFactsForChapter(chapterId, readRaw('1.0'));
 
   console.log(
     `[generate-notes] chapter ${chapterId} — ${rawChapter.length} chars raw, ${priorFacts.length} chars prior facts, starting pipeline…`,
