@@ -15,6 +15,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
+import { decodeEntities, extractParagraphs, stripInlineTags } from "./lib/fb2";
+
 const HELP = `
 split-fb2 — split the source .fb2 into per-chapter raw text
 
@@ -32,32 +34,6 @@ Exits non-zero if the count or IDs don't match.
 `.trim();
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-
-function decodeEntities(s: string): string {
-  return s
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)));
-}
-
-function stripInlineTags(s: string): string {
-  return s.replace(/<[^>]+>/g, "");
-}
-
-function extractParagraphs(body: string): string[] {
-  const out: string[] = [];
-  const re = /<p[^>]*>([\s\S]*?)<\/p>/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(body)) !== null) {
-    const text = decodeEntities(stripInlineTags(m[1])).replace(/\s+/g, " ").trim();
-    if (text) out.push(text);
-  }
-  return out;
-}
 
 function resolveInputPath(optInput: string | undefined): string | null {
   if (optInput) return resolve(optInput);

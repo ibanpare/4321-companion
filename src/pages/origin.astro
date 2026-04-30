@@ -57,31 +57,25 @@ const positionOptions = [
 </Base>
 
 <script>
-  const STORAGE_KEY = '4321:rp';
+  import { readPosition, writePosition } from '../lib/reader-position';
+
   const select = document.getElementById('position-select') as HTMLSelectElement | null;
   const form = document.getElementById('position-form') as HTMLFormElement | null;
   const status = document.getElementById('position-status');
 
   if (select && form && status) {
-    try {
-      const cur = Number.parseInt(localStorage.getItem(STORAGE_KEY) ?? '0', 10);
-      if (Number.isFinite(cur) && cur >= 0 && cur <= 8) {
-        select.value = String(cur);
-      }
-    } catch {
-      /* private mode */
-    }
+    select.value = String(readPosition(localStorage));
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const val = Number.parseInt(select.value, 10);
       if (!Number.isFinite(val)) return;
-      try {
-        localStorage.setItem(STORAGE_KEY, String(val));
+      const ok = writePosition(localStorage, val);
+      if (ok) {
         document.documentElement.dataset.rp = String(val);
         status.textContent =
           val === 0 ? 'Saved. Origin only — chapters stay redacted.' : `Saved at ordinal ${val}.`;
-      } catch {
+      } else {
         status.textContent = 'Could not save (browser blocked storage).';
       }
     });

@@ -111,28 +111,8 @@ const noindex = path.startsWith('/chapter/') || path.startsWith('/divergence/');
       // Spoiler-wall tap-to-reveal. Click on any .reveal-btn flips its
       // parent .redacted-block to .is-revealed (the component's CSS handles
       // the 200ms crossfade) and bumps the localStorage reader-position
-      // monotonically. The position-picker submit on /origin uses the same
-      // storage key, so manual selection and tap-to-reveal stay in sync.
-      const STORAGE_KEY = '4321:rp';
-
-      function readPosition(): number {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          const n = raw === null ? 0 : Number.parseInt(raw, 10);
-          return Number.isFinite(n) && n >= 0 ? n : 0;
-        } catch {
-          return 0;
-        }
-      }
-
-      function writePosition(n: number): void {
-        try {
-          localStorage.setItem(STORAGE_KEY, String(n));
-          document.documentElement.dataset.rp = String(n);
-        } catch {
-          /* private mode / quota — silent */
-        }
-      }
+      // monotonically.
+      import { advancePosition, readPosition } from '../lib/reader-position';
 
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -158,8 +138,11 @@ const noindex = path.startsWith('/chapter/') || path.startsWith('/divergence/');
           if (reduceMotion) cleanup();
           else window.setTimeout(cleanup, 220);
         }
-        const current = readPosition();
-        if (cidx > current) writePosition(cidx);
+        const before = readPosition(localStorage);
+        const after = advancePosition(localStorage, cidx);
+        if (after !== before) {
+          document.documentElement.dataset.rp = String(after);
+        }
       });
     </script>
 
