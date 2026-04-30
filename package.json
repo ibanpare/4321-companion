@@ -18,7 +18,8 @@
     "generate-notes": "bun run scripts/pipeline/generate-notes.ts",
     "build-spoiler-index": "bun run scripts/build-spoiler-index.ts",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.2.4",
@@ -27,6 +28,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.59.1",
     "vitest": "^4.1.5",
     "yaml": "^2.8.3"
   }

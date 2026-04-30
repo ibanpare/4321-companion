@@ -12,6 +12,10 @@ content/raw-chapters/
 dist/
 .astro/
 
+# Playwright artifacts
+playwright-report/
+test-results/
+
 # Node
 node_modules/
 npm-debug.log*
