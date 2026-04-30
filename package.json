@@ -11,11 +11,12 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "bun run build-spoiler-index && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "split-fb2": "bun run scripts/split-fb2.ts",
     "generate-notes": "bun run scripts/pipeline/generate-notes.ts",
+    "build-spoiler-index": "bun run scripts/build-spoiler-index.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },
