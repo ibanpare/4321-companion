@@ -1,0 +1,23 @@
+# Cloudflare Pages headers. Applied per-URL pattern, top match wins per directive.
+
+# Spoiler-wall hardening. The meta tag in src/layouts/Base.astro already
+# sets robots=noindex on chapter and divergence routes, but a real
+# response header (X-Robots-Tag) catches crawlers that fetch a URL
+# without parsing HTML — image crawlers, archivers, social previewers.
+# Belt + suspenders.
+/chapter/*
+  X-Robots-Tag: noindex, nofollow
+
+/divergence/*
+  X-Robots-Tag: noindex, nofollow
+
+# Long-cache the hashed Astro assets. Build output names them like
+# /_astro/Base.<hash>.css, so invalidation is automatic on rebuild.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Modest hygiene on every response.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

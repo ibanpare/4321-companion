@@ -121,6 +121,24 @@ Failing reviews after three iterations escalate to
 cached on `hash(raw_chapter + prompt_version + schema_version + model_id)`
 so reruns are free until any of those change.
 
+## Deploy
+
+Static site, fronted by Cloudflare Pages. The build is plain `astro build`
+into `dist/` — no SSR adapter, no functions, no edge runtime.
+
+One-time setup in the Cloudflare dashboard:
+
+1. **Workers & Pages → Create → Pages → Connect to Git.**
+2. Pick the `4321-companion-app` GitHub repo, branch `main`.
+3. Framework preset: **Astro** (sets `npm run build` and output `dist`
+   automatically).
+4. No environment variables required.
+5. Save & Deploy. Subsequent pushes to `main` auto-deploy.
+
+`public/_headers` hardens the spoiler wall (`X-Robots-Tag: noindex,
+nofollow` on `/chapter/*` and `/divergence/*`) and adds long-cache rules
+for hashed Astro assets — Cloudflare Pages picks it up automatically.
+
 ## Attribution
 
 Paul Auster, *4 3 2 1* (New York: Henry Holt and Co., 2017). All characters, events, and underlying narrative belong to the author and the publisher. This companion is an unofficial reader-made work of critical commentary.
