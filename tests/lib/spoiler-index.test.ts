@@ -51,6 +51,36 @@ describe('extractEntities — multi-word runs', () => {
     expect(out).not.toContain('March');
   });
 
+  it('recovers a trailing date entity when the leading token is a sentence head', () => {
+    // "In November 1961" was the canonical 4321 false-negative: the run got
+    // dropped wholesale and the date was only registered later in 2.4
+    // where it appeared in a cleaner context. The recovery branch trims
+    // "In" and keeps "November 1961" as the multi-word entity.
+    const out = extractEntities('In November 1961, at fourteen, Ferguson broke his arm.');
+    expect(out).toContain('November 1961');
+    expect(out).not.toContain('In November 1961');
+    // Solo "November" is still blacklisted (it's inside the recovered span).
+    expect(out).not.toContain('November');
+  });
+
+  it('recovers a trailing multi-word name when the leading token is a sentence head', () => {
+    // "After Richard Nixon" — drop "After", keep "Richard Nixon" as a
+    // unit (more precise than two solo names).
+    const out = extractEntities('After Richard Nixon resigned, the country exhaled.');
+    expect(out).toContain('Richard Nixon');
+    expect(out).not.toContain('After Richard Nixon');
+    // Solo names are inside the recovered span, so not separately captured.
+    expect(out).not.toContain('Richard');
+  });
+
+  it('does not recover when the trimmed remainder is a single token', () => {
+    // "After Nixon" — trim "After" leaves "Nixon" alone, which isn't a
+    // multi-word. The recovery is skipped; the solo pass picks "Nixon" up.
+    const out = extractEntities('After Nixon resigned, things changed.');
+    expect(out).toContain('Nixon');
+    expect(out).not.toContain('After Nixon');
+  });
+
   it('does not strip a meaningful prefix that is not blacklisted', () => {
     const out = extractEntities('the Belgian Anne-Marie Dumartin arrived');
     expect(out).toContain('Belgian Anne-Marie Dumartin');

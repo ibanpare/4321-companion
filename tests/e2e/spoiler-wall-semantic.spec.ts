@@ -94,14 +94,7 @@ type BenignLeak = { chapter: string; entity: string; reason: string };
 // that surfaces as a "leak" without being a real spoiler. Removing entries
 // requires either fixing the extractor (src/lib/spoiler-index.ts) or
 // reauthoring the chapter. Adding entries should always include a reason.
-const KNOWN_BENIGN_LEAKS: ReadonlyArray<BenignLeak> = [
-  {
-    chapter: '2.1',
-    entity: 'November 1961',
-    reason:
-      '2.1 key_event "In November 1961, at fourteen, Ferguson breaks his left arm…" — extractor LEADING_DROP filter discards "In November 1961" as a sentence fragment, so the date is first registered in 2.4 where it appears in a cleaner run. Substring match in 2.1 prose is not a forward reference; the reader of 2.1 reads the full date in narrative context.',
-  },
-];
+const KNOWN_BENIGN_LEAKS: ReadonlyArray<BenignLeak> = [];
 
 const KNOWN_BENIGN_KEYS = new Set(
   KNOWN_BENIGN_LEAKS.map((b) => `${b.chapter}:${b.entity}`),

@@ -86,6 +86,8 @@ const LEADING_DROP = new Set(
 const MULTIWORD_RE =
   /\b(?:[A-Z][A-Za-zÀ-ɏ'’-]*|\d+)(?:(?:\s+(?:of|de|von|van|le|la|du))*\s+(?:[A-Z][A-Za-zÀ-ɏ'’-]*|\d+))+\b/g;
 
+const CONNECTORS = new Set(['of', 'de', 'von', 'van', 'le', 'la', 'du']);
+
 // Continuation allows uppercase so hyphenated names ("Anne-Marie",
 // "Jean-Paul") match as a single token. False-positive risk (e.g. "iPhone")
 // is negligible in literary prose.
@@ -94,15 +96,36 @@ const SOLO_RE = /\b[A-Z][A-Za-zà-ɏ'’-]+\b/g;
 export function extractEntities(text: string): string[] {
   const out = new Set<string>();
 
-  // Multi-word runs whose lead token is a sentence-starter ("After Nixon's",
-  // "Between January 1958") are dropped here. The solo-word pass below still
-  // scans the same range and picks up the real entity ("Nixon's") on its own.
+  // Multi-word runs with a sentence-head lead ("After Nixon's",
+  // "In November 1961") get the leading drop-tokens trimmed off. If the
+  // remaining suffix is still ≥ 2 meaningful tokens, the trimmed run is
+  // added as an entity ("November 1961"). Otherwise the run is discarded
+  // entirely and the solo-word pass below picks up the real entity
+  // ("Nixon's") on its own.
   const multiSpans: Array<{ start: number; end: number }> = [];
   for (const m of text.matchAll(MULTIWORD_RE)) {
     if (m.index === undefined) continue;
-    const firstTok = m[0].split(/\s+/)[0];
-    if (LEADING_DROP.has(firstTok)) continue;
-    out.add(m[0]);
+    const tokens = m[0].split(/\s+/);
+
+    let trimIdx = 0;
+    while (trimIdx < tokens.length && LEADING_DROP.has(tokens[trimIdx])) trimIdx++;
+
+    if (trimIdx === 0) {
+      out.add(m[0]);
+      multiSpans.push({ start: m.index, end: m.index + m[0].length });
+      continue;
+    }
+
+    // Recovery branch: drop the leading sentence-head, validate the
+    // remainder is still a real multi-word (≥ 2 non-connector tokens).
+    // Dropped lead tokens are all in SOLO_BLACKLIST already, so absorbing
+    // them into the multiSpan doesn't change the solo pass's outcome —
+    // we keep the full original span for simplicity.
+    const recoveredTokens = tokens.slice(trimIdx);
+    const meaningful = recoveredTokens.filter((t) => !CONNECTORS.has(t));
+    if (meaningful.length < 2) continue;
+
+    out.add(recoveredTokens.join(' '));
     multiSpans.push({ start: m.index, end: m.index + m[0].length });
   }
 
