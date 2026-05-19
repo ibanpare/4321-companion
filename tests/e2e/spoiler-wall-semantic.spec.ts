@@ -160,16 +160,16 @@ test.describe('spoiler-wall — semantic forward-leak check', () => {
     });
   }
 
-  test('/divergence/2-1 all rendered real-prose blocks have no forward leaks', async ({ page }) => {
-    // Divergence routing renders one redacted-block per Ferguson present in the
-    // part. v1 content has F1 chapters covering more than one slot (1.1+1.4 and
-    // 2.1+2.4 both tagged ferguson:1), so the page may render fewer than four
-    // blocks. Iterate over whatever is actually attached rather than hardcoding
-    // expected chapter ids — divergence column structure is 8b-4's job.
+  test('/divergence/2-1 all four real-prose blocks have no forward leaks', async ({ page }) => {
+    // Divergence renders one redacted-block per Ferguson in the part. With
+    // the 1-4 / 2-4 ferguson-mistag fix landed, every part-1 and part-2
+    // divergence page now shows exactly four blocks (one per Ferguson).
+    // We iterate over whatever is attached rather than hardcoding chapter
+    // ids so this stays robust to future part 3+ chapter additions.
     await page.goto('/divergence/2-1');
 
     const blocks = await page.locator('.redacted-block[data-chapter]').all();
-    expect(blocks.length, 'divergence page should render at least one redacted-block').toBeGreaterThan(0);
+    expect(blocks.length, 'part-2 divergence should render four redacted-blocks').toBe(4);
 
     for (const block of blocks) {
       const chapter = (await block.getAttribute('data-chapter')) ?? '';

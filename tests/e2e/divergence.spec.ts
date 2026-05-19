@@ -75,15 +75,20 @@ test.describe('/divergence/1-3 — divergence view structural', () => {
     }
   });
 
-  test('each column has either chapter content or the explicit absent state', async ({ page }) => {
+  test('every column has chapter content (no absent state in v1)', async ({ page }) => {
     await page.goto('/divergence/1-3');
 
     const columns = page.locator('.divergence .grid > .col');
     for (const id of [1, 2, 3, 4]) {
       const col = columns.nth(id - 1);
       const state = await columnHasContentOrEmptyState(col);
-      // Both shapes are valid. v1 content gap is tracked in project memory.
-      expect(['content', 'empty']).toContain(state);
+      // v1 covers parts 1-2 where every Ferguson has a chapter per part.
+      // The .col-empty branch only fires for content-pipeline gaps (the
+      // 1-4 / 2-4 ferguson:1 mistag had us in that state until the
+      // frontmatter was patched). Future parts may revisit this — for
+      // example, F2 dies in part 3 — but that's modeled via
+      // status: deceased on a present chapter, not by an absent chapter.
+      expect(state).toBe('content');
     }
   });
 
