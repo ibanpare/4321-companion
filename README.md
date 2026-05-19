@@ -16,7 +16,8 @@ Scope of content: **Parts 1–2 only in v1** (8 chapters). Coverage will extend 
 
 ## Status
 
-Early development. `main` branch is the site.
+v1 in progress — Parts 1–2 (8 chapters) covered. `main` is the deployed
+site. Next parts add coverage incrementally.
 
 ## How to obtain a source copy of the novel
 
@@ -85,13 +86,40 @@ If Paul Auster, his estate, or Henry Holt and Co. send a takedown request:
 
 "Fair use" is a posture, not a shield. This runbook exists because a takedown is a realistic outcome, not a surprise.
 
-**Contact for DMCA and other legal correspondence:** please update before publishing — replace this placeholder with a role-based or pseudonymised email (e.g., `contact-4321@yourdomain`). Do not publish a personal email you wouldn't want on a public repository.
+**Contact for DMCA and other legal correspondence:** open an issue at
+<https://github.com/ibanpare/4321-companion-app/issues> with the label
+`legal`. Issues are publicly readable; if you'd prefer a private channel,
+use GitHub's official DMCA takedown process at
+<https://github.com/contact/dmca> — it routes the notice to the repo
+owner without exposing your email in this repo.
 
 ## Development
 
-Full stack and build order live in `CLAUDE.md` (routing rules and quick reference) and in the approved design doc. Tooling: Astro, Tailwind, Vitest (unit), Playwright (E2E). Deployed to Cloudflare Pages on push to `main`.
+Full stack and build order live in `CLAUDE.md` and in the approved design
+doc. Tooling: Astro 6, Tailwind 4, Vitest (unit), Playwright (E2E),
+deployed to Cloudflare Pages on push to `main`.
 
-Scaffold has not landed yet — Step 2 of the build plan. When it does, standard commands will be `npm install`, `npm run dev`, `npm test`, `npm run build`.
+```sh
+npm install
+npm run dev              # local dev server on :4321
+npm test                 # vitest, ~300ms
+npm run test:e2e         # playwright chromium, ~7s
+npm run build            # rebuilds spoiler-index then runs `astro build`
+```
+
+The content pipeline lives under `scripts/pipeline/` and is invoked
+explicitly per chapter (it shells out to `claude -p`, so you need
+Claude Code installed and authenticated):
+
+```sh
+bun run split-fb2                                         # one-time, after you place source.fb2
+bun run scripts/pipeline/generate-notes.ts 1.1            # author + review one chapter
+```
+
+Failing reviews after three iterations escalate to
+`content/chapters/_escalations/` for human review. Pipeline output is
+cached on `hash(raw_chapter + prompt_version + schema_version + model_id)`
+so reruns are free until any of those change.
 
 ## Attribution
 
