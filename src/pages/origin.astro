@@ -73,6 +73,9 @@ const positionOptions = [
       const ok = writePosition(localStorage, val);
       if (ok) {
         document.documentElement.dataset.rp = String(val);
+        window.dispatchEvent(
+          new CustomEvent('4321:position-changed', { detail: { position: val } }),
+        );
         status.textContent =
           val === 0 ? 'Saved. Origin only — chapters stay redacted.' : `Saved at ordinal ${val}.`;
       } else {

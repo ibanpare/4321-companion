@@ -83,11 +83,18 @@ const fontsCss =
           // !important is needed because Astro scopes the Redacted component's
           // styles with a class hash that out-specifies a hand-written global
           // selector; pre-paint must force the revealed state regardless.
+          // Same data-cidx attribute is used on .nav-meta (prev/next
+          // chapter metadata in /chapter/[id].astro) and on the TOC
+          // chapter rows in /contents.astro. Both render server-side but
+          // start hidden; the rules below reveal them for chapters
+          // <= reader position. Honor-system: full DOM ships either way.
+          var navMetaMatch = '.nav-meta:where(' + attrs.join(',') + ')';
           var rules =
             match + ' .redacted-real{opacity:1!important;pointer-events:auto!important}' +
             match + ' .redacted-mono{display:none!important}' +
             match + ' .reveal-btn{display:none!important}' +
-            match + ' .reveal-note{display:block!important}';
+            match + ' .reveal-note{display:block!important}' +
+            navMetaMatch + '{display:inline!important}';
           var style = document.createElement('style');
           style.textContent = rules;
           document.head.appendChild(style);
@@ -101,10 +108,62 @@ const fontsCss =
     <header class="site-header">
       <a class="masthead" href="/">4321 Companion</a>
       <nav aria-label="Primary">
-        <a href="/origin">Read</a>
+        <a
+          class="position-chip"
+          id="position-chip"
+          href="/origin"
+          aria-label="Set or change your reading position"
+        >Set position →</a>
+        <a href="/contents">Contents</a>
         <a href="https://github.com/ibanpare/4321-companion-app" rel="noopener">Source</a>
       </nav>
     </header>
+
+    {/*
+      Position-chip hydrator. Runs synchronously after the header parses
+      so the chip's text is correct before first paint — same trick the
+      spoiler-wall pre-paint uses, just scoped to one element. Also
+      listens for a custom event so the picker on /origin and the
+      tap-to-reveal handler on chapter pages can push updates without
+      a page reload.
+    */}
+    <script is:inline>
+      (function () {
+        var chip = document.getElementById('position-chip');
+        if (!chip) return;
+        function render(raw) {
+          if (raw === null) {
+            chip.textContent = 'Set position →';
+            return;
+          }
+          var pos = parseInt(raw, 10);
+          if (!Number.isFinite(pos) || pos < 0 || pos > 8) {
+            chip.textContent = 'Set position →';
+            return;
+          }
+          if (pos === 0) {
+            chip.textContent = 'Reading: origin ↗';
+            return;
+          }
+          var part = Math.floor((pos - 1) / 4) + 1;
+          var ferg = ((pos - 1) % 4) + 1;
+          chip.textContent = 'Reading: ' + part + '.' + ferg + ' ↗';
+        }
+        try {
+          render(localStorage.getItem('4321:rp'));
+        } catch (e) {}
+        // Cross-tab updates via storage event (free), plus a same-tab
+        // CustomEvent that /origin's picker and the reveal handler
+        // dispatch when they write to localStorage.
+        window.addEventListener('storage', function (ev) {
+          if (ev.key === '4321:rp') render(ev.newValue);
+        });
+        window.addEventListener('4321:position-changed', function (ev) {
+          var pos = ev && ev.detail && ev.detail.position;
+          render(pos == null ? null : String(pos));
+        });
+      })();
+    </script>
 
     <slot />
 
@@ -154,6 +213,9 @@ const fontsCss =
         const after = advancePosition(localStorage, cidx);
         if (after !== before) {
           document.documentElement.dataset.rp = String(after);
+          window.dispatchEvent(
+            new CustomEvent('4321:position-changed', { detail: { position: after } }),
+          );
         }
       });
     </script>
@@ -167,6 +229,16 @@ const fontsCss =
 
       body > main {
         flex: 1;
+      }
+
+      /* Spoiler-gated metadata. Hidden by default in the rendered DOM;
+         the pre-paint script in the head injects an !important rule
+         that reveals .nav-meta elements whose data-cidx <= reader
+         position. Used by the chapter pager (prev/next) and the
+         /contents TOC. Must live here (is:global) so component-scoped
+         styles in chapter/[id].astro and contents.astro both pick it up. */
+      .nav-meta {
+        display: none;
       }
 
       /* Skip link — hidden offscreen until focused (visible on Tab from page load) */
@@ -241,6 +313,27 @@ const fontsCss =
       .site-header nav {
         display: flex;
         gap: 24px;
+        align-items: center;
+      }
+
+      /* Position chip — current reading state + change affordance.
+         Pulled out of muted into ink so it reads as the primary nav
+         element. font-variant-numeric: tabular-nums keeps the chapter
+         id from jiggling as the position changes (1.1 → 1.10 etc.). */
+      .site-header nav a.position-chip {
+        color: var(--ink);
+        border: 1px solid var(--hairline-strong);
+        padding: 8px 12px;
+        margin: -8px 0;
+        line-height: 1;
+        letter-spacing: 0.08em;
+        font-variant-numeric: tabular-nums lining-nums;
+        transition: background-color 100ms ease-out, color 100ms ease-out;
+      }
+
+      .site-header nav a.position-chip:hover {
+        background: var(--ink);
+        color: var(--cream);
       }
 
       /* Site footer — hairline + license */

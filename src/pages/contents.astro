@@ -1,0 +1,248 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { chapterOrdinal } from '../lib/redact';
+import type { FergusonChapter } from '../schemas/chapter';
+
+type ResolvedFerguson = FergusonChapter & { ferguson: 1 | 2 | 3 | 4 };
+
+/**
+ * Table of contents. Lists all Ferguson chapters grouped by part. The
+ * chapter id and Ferguson label are always visible (they're part of the
+ * book's public structure, not a spoiler). Age, year, and location are
+ * gated by reader position via the same `.nav-meta` pattern that the
+ * chapter pager uses — pre-paint script in Base.astro injects a
+ * `display: inline !important` rule for `data-cidx` values <= position.
+ *
+ * Origin (1.0) is listed at the top as a separate row since it has no
+ * Ferguson and no spoilable metadata.
+ */
+
+const all = await getCollection('chapters');
+const fergusons = all
+  .filter(
+    (e): e is typeof e & { data: ResolvedFerguson } =>
+      e.data.chapter_type === 'ferguson' && e.data.ferguson !== null,
+  )
+  .map((e) => e.data)
+  .sort((a, b) => chapterOrdinal(a.chapter) - chapterOrdinal(b.chapter));
+
+// Group by part. v1 ships parts 1-2; this code is part-agnostic so when
+// 3-7 land the TOC picks them up without changes.
+const partGroups = new Map<number, ResolvedFerguson[]>();
+for (const f of fergusons) {
+  if (!partGroups.has(f.part)) partGroups.set(f.part, []);
+  partGroups.get(f.part)!.push(f);
+}
+const parts = [...partGroups.entries()].sort(([a], [b]) => a - b);
+
+function chapterMeta(f: ResolvedFerguson): string {
+  return [
+    f.age !== null ? `Age ${f.age}` : null,
+    f.year !== null ? String(f.year) : null,
+    f.location,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+---
+
+<Base title="Contents">
+  <main id="main" class="contents">
+    <header class="contents-head">
+      <p class="eyebrow">Table of contents</p>
+      <h1 class="display">Where everyone is.</h1>
+      <p class="lede">
+        All four Fergusons, chapter by chapter. Chapters past your reading
+        position keep their metadata redacted; the chapter id and Ferguson
+        label stay visible because they're public book structure, not a
+        spoiler.
+      </p>
+    </header>
+
+    <div class="grid">
+      <a class="row row-origin" href="/origin">
+        <span class="row-id">1.0</span>
+        <span class="row-label">Origin</span>
+        <span class="row-meta">Before the four</span>
+      </a>
+      {parts.map(([part, chapters]) => (
+        <section class="part">
+          <header class="part-head">
+            <h2 class="part-title">Part {part}</h2>
+            <a class="part-divergence" href={`/divergence/${part}-1`}>
+              Divergence view →
+            </a>
+          </header>
+          {chapters.map((f) => (
+            <a
+              class="row"
+              href={`/chapter/${f.chapter.replace('.', '-')}`}
+              data-cidx-row={chapterOrdinal(f.chapter)}
+            >
+              <span class="row-id">{f.chapter}</span>
+              <span class="row-label">Ferguson {f.ferguson}</span>
+              <span class="nav-meta row-meta" data-cidx={chapterOrdinal(f.chapter)}>
+                {chapterMeta(f)}
+              </span>
+            </a>
+          ))}
+        </section>
+      ))}
+    </div>
+  </main>
+</Base>
+
+<style>
+  .contents {
+    max-width: 96ch;
+    margin: 64px auto 96px;
+    padding: 0 24px;
+  }
+
+  .contents-head {
+    margin-bottom: 64px;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .display {
+    font-family: var(--font-display);
+    font-size: 48px;
+    font-weight: 450;
+    line-height: 1.05;
+    font-variation-settings: 'opsz' 80, 'SOFT' 30;
+    margin-bottom: 16px;
+  }
+
+  .lede {
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--muted);
+    max-width: 56ch;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+  }
+
+  .row-origin {
+    grid-column: 1 / -1;
+    margin-bottom: 32px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .part-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 0.5px solid var(--hairline-strong);
+  }
+
+  .part-title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 450;
+    line-height: 1;
+    font-variation-settings: 'opsz' 40;
+  }
+
+  .part-divergence {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 8px 0;
+    margin: -8px 0;
+  }
+
+  .part-divergence:hover {
+    color: var(--ink);
+  }
+
+  .part-divergence:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    column-gap: 16px;
+    row-gap: 4px;
+    padding: 12px 8px;
+    margin: 0 -8px 8px;
+    color: var(--ink);
+    text-decoration: none;
+    border-radius: 0;
+    transition: background-color 100ms ease-out;
+  }
+
+  .row:hover {
+    background: var(--hairline);
+  }
+
+  .row:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 1px;
+  }
+
+  .row-id {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums lining-nums;
+    align-self: baseline;
+  }
+
+  .row-label {
+    font-family: var(--font-display);
+    font-size: 17px;
+    line-height: 1.2;
+    font-variation-settings: 'opsz' 24;
+    align-self: baseline;
+  }
+
+  .row-meta {
+    grid-column: 2;
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* Origin row is always visible (no redaction) — special-cased here so
+     it doesn't pick up the .nav-meta hide-by-default rule. */
+  .row-origin .row-meta {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .row {
+      transition: none;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 48px;
+    }
+  }
+</style>

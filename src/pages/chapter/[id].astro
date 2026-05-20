@@ -7,19 +7,76 @@ import type { FergusonChapter } from '../../schemas/chapter';
 
 type ResolvedFerguson = FergusonChapter & { ferguson: 1 | 2 | 3 | 4 };
 
+// Lightweight reference for prev/next links — keeps the prop shape small
+// and the spoiler-safety surface tight (chapter id + Ferguson label are
+// public structure; age/year/location are gated by cidx via the same
+// pre-paint pattern the spoiler-wall uses).
+type NavRef = {
+  href: string;
+  chapter: string;
+  cidx: number;
+  label: string;
+  meta: string | null;
+};
+
 export async function getStaticPaths() {
+  // getStaticPaths runs in an isolated scope — module-level consts and
+  // helpers are not accessible. Everything used here must be inlined or
+  // imported. The same applies to scripts/pipeline/* if you copy this
+  // pattern.
+  function navRefFromFerguson(f: ResolvedFerguson): NavRef {
+    const meta = [
+      f.age !== null ? `Age ${f.age}` : null,
+      f.year !== null ? String(f.year) : null,
+      f.location,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    return {
+      href: `/chapter/${f.chapter.replace('.', '-')}`,
+      chapter: f.chapter,
+      cidx: chapterOrdinal(f.chapter),
+      label: `Ferguson ${f.ferguson}`,
+      meta: meta || null,
+    };
+  }
+  const ORIGIN_NAV: NavRef = {
+    href: '/origin',
+    chapter: '1.0',
+    cidx: 0,
+    label: 'Origin',
+    meta: null,
+  };
+
   const all = await getCollection('chapters');
   const fergusons = all.filter(
     (e): e is typeof e & { data: ResolvedFerguson } =>
       e.data.chapter_type === 'ferguson' && e.data.ferguson !== null
   );
-  return fergusons.map((entry) => ({
+  // Book order — chapterOrdinal collapses part + ferguson into a single
+  // reading-position integer (1.1=1, 1.2=2, …, 2.4=8). Pre-computing the
+  // sorted index lets us emit prev/next pointers in O(1) per page.
+  const sorted = [...fergusons].sort(
+    (a, b) => chapterOrdinal(a.data.chapter) - chapterOrdinal(b.data.chapter),
+  );
+  return sorted.map((entry, i) => ({
     params: { id: entry.data.chapter.replace('.', '-') },
-    props: { ferguson: entry.data },
+    props: {
+      ferguson: entry.data,
+      // The first ferguson chapter's "previous" is the origin chapter
+      // (/origin); after that it's the prior ferguson chapter in book
+      // order. The last chapter has no next until coverage extends.
+      prev: i === 0 ? ORIGIN_NAV : navRefFromFerguson(sorted[i - 1].data),
+      next: i < sorted.length - 1 ? navRefFromFerguson(sorted[i + 1].data) : null,
+    },
   }));
 }
 
-const { ferguson } = Astro.props as { ferguson: ResolvedFerguson };
+const { ferguson, prev, next } = Astro.props as {
+  ferguson: ResolvedFerguson;
+  prev: NavRef;
+  next: NavRef | null;
+};
 
 const fergusonLabel = `Ferguson ${ferguson.ferguson}`;
 const meta = [
@@ -97,8 +154,34 @@ if (ferguson.partner) {
         </section>
       )}
 
-      <nav class="tail">
-        <a href={`/divergence/${ferguson.part}-${ferguson.ferguson}`}>
+      <nav class="chapter-nav" aria-label="Chapter navigation">
+        <div class="pager">
+          <a class="pager-link pager-prev" href={prev.href} aria-label={`Previous: ${prev.chapter === '1.0' ? 'Origin' : `Chapter ${prev.chapter}`}`}>
+            <span class="pager-direction">← Previous</span>
+            <span class="pager-chapter">{prev.chapter === '1.0' ? 'Origin' : `Chapter ${prev.chapter}`}</span>
+            <span class="pager-label">{prev.label}</span>
+            {prev.meta && (
+              <span class="nav-meta" data-cidx={prev.cidx}>{prev.meta}</span>
+            )}
+          </a>
+          {next ? (
+            <a class="pager-link pager-next" href={next.href} aria-label={`Next: Chapter ${next.chapter}`}>
+              <span class="pager-direction">Next →</span>
+              <span class="pager-chapter">Chapter {next.chapter}</span>
+              <span class="pager-label">{next.label}</span>
+              {next.meta && (
+                <span class="nav-meta" data-cidx={next.cidx}>{next.meta}</span>
+              )}
+            </a>
+          ) : (
+            <div class="pager-link pager-end" aria-label="End of published chapters">
+              <span class="pager-direction">Next →</span>
+              <span class="pager-chapter">More coming</span>
+              <span class="pager-label">v1 ships parts 1–2</span>
+            </div>
+          )}
+        </div>
+        <a class="tail-divergence" href={`/divergence/${ferguson.part}-${ferguson.ferguson}`}>
           See how the other 3 Fergusons are doing →
         </a>
       </nav>
@@ -217,13 +300,81 @@ if (ferguson.partner) {
     font-size: 14px;
   }
 
-  .tail {
+  .chapter-nav {
     margin-top: 48px;
     padding-top: 24px;
     border-top: 1px solid var(--hairline);
   }
 
-  .tail a {
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+
+  .pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    margin: -12px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color 100ms ease-out;
+  }
+
+  .pager-prev { text-align: left; }
+  .pager-next, .pager-end { text-align: right; }
+
+  .pager-link:not(.pager-end):hover {
+    background: var(--hairline);
+  }
+
+  .pager-link:focus-visible {
+    outline: 2px solid var(--fergusonAccent);
+    outline-offset: 1px;
+  }
+
+  .pager-end {
+    color: var(--muted);
+    cursor: default;
+  }
+
+  .pager-direction {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .pager-chapter {
+    font-family: var(--font-display);
+    font-size: 18px;
+    line-height: 1.2;
+    font-variation-settings: 'opsz' 40;
+  }
+
+  .pager-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  /* Typography for the pager's prev/next metadata. The hide-by-default
+     `.nav-meta { display: none }` lives in Base.astro's is:global block
+     so both this page and /contents share the rule; only the local
+     typographic treatment is scoped here. */
+  .nav-meta {
+    font-family: var(--font-body);
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  .tail-divergence {
     display: inline-block;
     padding: 12px 0;
     margin: -12px 0;
@@ -235,19 +386,30 @@ if (ferguson.partner) {
     transition: text-decoration-color 100ms ease-out;
   }
 
-  .tail a:hover {
+  .tail-divergence:hover {
     text-decoration-color: var(--fergusonAccent);
   }
 
-  .tail a:focus-visible {
+  .tail-divergence:focus-visible {
     outline: 2px solid var(--fergusonAccent);
     outline-offset: 1px;
     border-radius: 0;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .tail a {
+    .pager-link,
+    .tail-divergence {
       transition: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .pager {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .pager-next, .pager-end {
+      text-align: left;
     }
   }
 </style>
