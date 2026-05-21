@@ -50,7 +50,11 @@ async function main(): Promise<void> {
   });
 
   if (result.outcome === 'success') {
-    const src = result.fromCache ? 'cache' : `${result.iterations} iteration(s)`;
+    const src = result.deceasedTemplate
+      ? 'deceased template (empty raw)'
+      : result.fromCache
+        ? 'cache'
+        : `${result.iterations} iteration(s)`;
     console.log(`[generate-notes] ✓ chapter ${chapterId} → ${result.chapterPath} (${src})`);
     process.exit(0);
   } else {

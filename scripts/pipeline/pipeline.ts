@@ -47,6 +47,7 @@ export type PipelineResult =
       chapterPath: string;
       iterations: number;
       fromCache: boolean;
+      deceasedTemplate?: boolean;
     }
   | {
       outcome: 'escalated';
@@ -67,6 +68,54 @@ export async function runPipeline(opts: PipelineOptions): Promise<PipelineResult
     llmReviewers = [],
     authorPrompt = defaultAuthorPrompt,
   } = opts;
+
+  // Empty raw → status:deceased template, no LLM call. Auster's structural
+  // device: certain chapter slots (F2 after Part 2, F3 in 7.3) exist in the
+  // table of contents but are blank in the source — split-fb2.ts emits these
+  // as zero-byte files. Running the LLM on empty input would hallucinate.
+  // Idempotent on file existence so hand-tuned summaries survive reruns.
+  if (rawChapter.trim().length === 0) {
+    const match = chapterId.match(/^([1-7])\.([1-4])$/);
+    if (match) {
+      mkdirSync(outputDir, { recursive: true });
+      const chapterPath = join(outputDir, `${chapterId.replace('.', '-')}.md`);
+      if (existsSync(chapterPath)) {
+        return {
+          outcome: 'success',
+          chapterPath,
+          iterations: 0,
+          fromCache: false,
+          deceasedTemplate: true,
+        };
+      }
+      const part = Number(match[1]);
+      const ferguson = Number(match[2]) as 1 | 2 | 3 | 4;
+      const data: ChapterData = {
+        chapter_type: 'ferguson',
+        chapter: chapterId,
+        part,
+        summary: `Ferguson ${ferguson}'s narrative ends here. The source novel preserves this chapter slot but leaves it empty — there is no further story to tell.`,
+        ferguson,
+        status: 'deceased',
+        age: null,
+        year: null,
+        location: null,
+        family: { father: null, mother: null, siblings_and_cousins: [] },
+        partner: null,
+        key_events: [],
+      };
+      writeFileSync(chapterPath, renderChapterMarkdown(data));
+      return {
+        outcome: 'success',
+        chapterPath,
+        iterations: 0,
+        fromCache: false,
+        deceasedTemplate: true,
+      };
+    }
+    // Chapter 1.0 (origin) with empty raw is a real bug — fall through to the
+    // normal flow so the LLM error surfaces.
+  }
 
   const hash = contentHash({
     rawChapter,

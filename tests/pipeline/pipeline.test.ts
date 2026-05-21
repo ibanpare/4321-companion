@@ -162,6 +162,75 @@ describe('runPipeline', () => {
     ws.cleanup();
   });
 
+  it('empty raw (deceased structural slot) → status:deceased template written, LLM never called', async () => {
+    let callCount = 0;
+    const throwingLLM: CallClaude = async () => {
+      callCount++;
+      throw new Error('LLM must not be called on empty raw');
+    };
+
+    const result = await runPipeline({
+      chapterId: '3.2',
+      rawChapter: '',
+      priorFacts: PRIOR_FACTS,
+      callClaude: throwingLLM,
+      outputDir: ws.outputDir,
+      escalationDir: ws.escalationDir,
+      reviewsDir: ws.reviewsDir,
+      cachePath: ws.cachePath,
+    });
+
+    expect(callCount).toBe(0);
+    expect(result.outcome).toBe('success');
+    if (result.outcome === 'success') {
+      expect(result.deceasedTemplate).toBe(true);
+      expect(result.iterations).toBe(0);
+      const md = readFileSync(result.chapterPath, 'utf8');
+      expect(md).toContain('chapter_type: ferguson');
+      expect(md).toContain('chapter: "3.2"');
+      expect(md).toContain('part: 3');
+      expect(md).toContain('ferguson: 2');
+      expect(md).toContain('status: deceased');
+      expect(md).toContain('siblings_and_cousins: []');
+      expect(md).toContain('key_events: []');
+    }
+
+    ws.cleanup();
+  });
+
+  it('empty raw is idempotent: existing chapter file is preserved (hand-tuned summaries survive)', async () => {
+    let callCount = 0;
+    const throwingLLM: CallClaude = async () => {
+      callCount++;
+      throw new Error('LLM must not be called on empty raw');
+    };
+
+    mkdirSync(ws.outputDir, { recursive: true });
+    const chapterPath = join(ws.outputDir, '3-2.md');
+    const handTuned = '---\nchapter_type: ferguson\nchapter: "3.2"\npart: 3\nsummary: "hand tuned with rich context"\nferguson: 2\nstatus: deceased\nage: null\nyear: null\nlocation: null\nfamily:\n  father: null\n  mother: null\n  siblings_and_cousins: []\npartner: null\nkey_events: []\n---\n';
+    writeFileSync(chapterPath, handTuned);
+
+    const result = await runPipeline({
+      chapterId: '3.2',
+      rawChapter: '   \n\n  ',
+      priorFacts: PRIOR_FACTS,
+      callClaude: throwingLLM,
+      outputDir: ws.outputDir,
+      escalationDir: ws.escalationDir,
+      reviewsDir: ws.reviewsDir,
+      cachePath: ws.cachePath,
+    });
+
+    expect(callCount).toBe(0);
+    expect(result.outcome).toBe('success');
+    if (result.outcome === 'success') {
+      expect(result.deceasedTemplate).toBe(true);
+    }
+    expect(readFileSync(chapterPath, 'utf8')).toBe(handTuned);
+
+    ws.cleanup();
+  });
+
   it('recovery path: fails iteration 1, passes iteration 2 → chapter written, no escalation, 2 LLM calls', async () => {
     let callCount = 0;
     const recoveringLLM: CallClaude = async () => {
