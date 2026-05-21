@@ -1,0 +1,2 @@
+{"chapter_id":"4.4","iteration":1,"timestamp":"2026-05-21T09:58:10.533Z","failures":[{"reviewer":"fact-check","reason":"reviewer output not valid JSON — JSON Parse error: Unable to parse JSON string"}],"draft_bytes":5254}
+{"chapter_id":"4.4","iteration":2,"timestamp":"2026-05-21T09:58:48.213Z","failures":[],"draft_bytes":5242}
