@@ -56,6 +56,19 @@ for (const f of siblings) byFerguson[f.ferguson] = f;
     <div class="grid">
       {[1, 2, 3, 4].map((id) => {
         const f = byFerguson[id];
+        // A deceased Ferguson shows up in two shapes. `diesHere` is the chapter
+        // that kills him — 2.2 for F2, 6.3 for F3 — and carries a full
+        // narrative, so it keeps the normal treatment plus a marker.
+        // `posthumous` is the slot Auster preserves in the table of contents
+        // but leaves blank afterwards (3.2 onward for F2); it has no events,
+        // no age, no location, and collapses to a single italic line.
+        //
+        // Both markers live INSIDE the Redacted `real` slot on purpose. A
+        // Ferguson's death is the biggest spoiler the book has, and any
+        // reader can reach this URL at position 0 — so the marker has to be
+        // gated by the same wall as the prose, not rendered as column chrome.
+        const posthumous = f?.status === 'deceased' && f.key_events.length === 0;
+        const diesHere = f?.status === 'deceased' && f.key_events.length > 0;
         return (
           <section class:list={['col', `f${id}`]} aria-labelledby={`f${id}-heading`}>
             <div class="col-rule" aria-hidden="true"></div>
@@ -71,7 +84,18 @@ for (const f of siblings) byFerguson[f.ferguson] = f;
                     label={`Ferguson ${id}, ${f.chapter}`}
                   >
                     <Fragment slot="real">
-                      <p class="col-summary" data-chapter={f.chapter}>{f.summary}</p>
+                      {(posthumous || diesHere) && (
+                        <p class="col-status">
+                          {/* Name the chapter — the column's chapter is not the
+                              page's anchor chapter (F3's cell on /divergence/6-1
+                              is 6.3), so "this chapter" would misread. */}
+                          {posthumous ? 'Deceased' : `Dies in chapter ${f.chapter}`}
+                        </p>
+                      )}
+                      <p
+                        class:list={['col-summary', { 'is-posthumous': posthumous }]}
+                        data-chapter={f.chapter}
+                      >{f.summary}</p>
                       {f.key_events.length > 0 && (
                         <ul class="col-events" data-chapter={f.chapter}>
                           {f.key_events.map((e) => (
@@ -210,6 +234,27 @@ for (const f of siblings) byFerguson[f.ferguson] = f;
   .col-summary {
     font-size: 15px;
     line-height: 1.55;
+  }
+
+  /* Deceased marker. Mono eyebrow in --muted, matching the metadata register
+     used elsewhere. Deliberately NOT a Ferguson accent: DESIGN.md → Color →
+     Usage rules restricts accents to the left-rule, the large numeral, and
+     focus rings. Never body text. */
+  .col-status {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* The posthumous slot holds no narrative, so it drops out of the body
+     register into the caption one — italic per DESIGN.md → Typography →
+     Rules ("short emphatic sentences"), muted like other metadata. Sits
+     visibly below its living siblings without any new color or box. */
+  .col-summary.is-posthumous {
+    font-style: italic;
+    color: var(--muted);
   }
 
   .col-events {

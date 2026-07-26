@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
+import { setReaderPosition } from './helpers';
 
 /**
  * /divergence/[slug] structural and design-compliance check.
@@ -120,5 +121,76 @@ test.describe('/divergence/1-3 — divergence view structural', () => {
       await expect(col).toHaveCSS('border-radius', '0px');
       await expect(col).toHaveCSS('box-shadow', 'none');
     }
+  });
+});
+
+test.describe('/divergence — deceased Fergusons', () => {
+  // Auster keeps a chapter slot for every Ferguson in every part, including
+  // the ones who are dead. Two shapes: the chapter that kills them (2.2 for
+  // F2, 6.3 for F3), which carries a full narrative, and the posthumous slots
+  // afterwards, which are blank by design. Before this treatment both
+  // rendered identically to a living Ferguson.
+
+  test('posthumous slot is marked Deceased and drops to the caption register', async ({
+    page,
+  }) => {
+    await setReaderPosition(page, 24);
+    await page.goto('/divergence/6-3');
+
+    const f2 = page.locator('.divergence .grid > .col').nth(1);
+    await expect(f2.locator('.col-status')).toHaveText('Deceased');
+
+    // Posthumous prose leaves the body register for the muted italic one, so
+    // the column reads as absent next to its living siblings.
+    const summary = f2.locator('.col-summary');
+    await expect(summary).toHaveClass(/is-posthumous/);
+    await expect(summary).toHaveCSS('font-style', 'italic');
+    await expect(summary).toHaveCSS('color', 'rgb(107, 94, 79)'); // --muted #6B5E4F
+
+    // No events to list when there is no story left.
+    await expect(f2.locator('.col-events')).toHaveCount(0);
+  });
+
+  test('the chapter that kills a Ferguson names itself and keeps full prose', async ({
+    page,
+  }) => {
+    await setReaderPosition(page, 24);
+    await page.goto('/divergence/6-1');
+
+    // F3's cell here is 6.3, not the page's anchor 6.1 — the marker must name
+    // the chapter rather than say "this chapter".
+    const f3 = page.locator('.divergence .grid > .col').nth(2);
+    await expect(f3.locator('.col-status')).toHaveText('Dies in chapter 6.3');
+
+    // Death chapters keep the normal treatment: real prose, real events.
+    await expect(f3.locator('.col-summary')).not.toHaveClass(/is-posthumous/);
+    await expect(f3.locator('.col-events li').first()).toBeAttached();
+  });
+
+  test('living Fergusons carry no status marker', async ({ page }) => {
+    await setReaderPosition(page, 24);
+    await page.goto('/divergence/6-3');
+
+    for (const idx of [0, 3]) {
+      const col = page.locator('.divergence .grid > .col').nth(idx);
+      await expect(col.locator('.col-status')).toHaveCount(0);
+    }
+  });
+
+  test('the deceased marker is behind the spoiler wall at position 0', async ({ page }) => {
+    // A Ferguson's death is the biggest spoiler the book has, and any reader
+    // can reach this URL from /contents. The marker lives inside the Redacted
+    // real slot so it is gated by the same wall as the prose — it must not be
+    // readable before the reader has got there.
+    await setReaderPosition(page, 0);
+    await page.goto('/divergence/2-1');
+
+    const f2 = page.locator('.divergence .grid > .col').nth(1);
+    const status = f2.locator('.col-status');
+
+    // Present in the DOM (build-time render) but not visible to the reader.
+    await expect(status).toBeAttached();
+    await expect(f2.locator('.redacted-block .redacted-real')).toHaveCSS('opacity', '0');
+    await expect(f2.locator('.redacted-block .redacted-mono')).toBeVisible();
   });
 });
