@@ -1,0 +1,23 @@
+{
+  // Static-assets Worker. There is no `main` script and no SSR adapter — the
+  // whole site is prerendered by `astro build` into dist/ and served straight
+  // from Cloudflare's asset store. See README → "Deploy".
+  //
+  // This file is load-bearing for CI, not optional. Workers Builds runs
+  // `npx wrangler deploy`, and with no config present wrangler drops into its
+  // interactive project-setup wizard, auto-answers "yes" in non-interactive
+  // context, and tries `astro add cloudflare` — which cannot resolve here
+  // (@astrojs/cloudflare peers on astro ^7, this repo is on astro 6). That is
+  // exactly how the 2026-07-26 deploy failed after a clean build.
+  "name": "4321-companion-app",
+  "compatibility_date": "2026-07-26",
+  "assets": {
+    // `_headers` ships in public/ and lands in dist/ — Workers Static Assets
+    // applies it, so the unfurl hardening survives the move off Pages.
+    //
+    // Default html_handling ("auto-trailing-slash") serves /origin.html for
+    // /origin, which preserves the flat-file URL shape set in 4313bb4. Do not
+    // set html_handling: "none" without re-testing every internal link.
+    "directory": "./dist"
+  }
+}
