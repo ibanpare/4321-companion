@@ -1,4 +1,7 @@
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { chapterOrdinal } from '../../src/lib/redact';
 import {
   MAX_POSITION,
   STORAGE_KEY,
@@ -32,6 +35,23 @@ beforeEach(() => {
   storage = new FakeStorage();
 });
 
+describe('MAX_POSITION tracks shipped content', () => {
+  // Regression guard: content shipped through Part 6 in May 2026 while
+  // MAX_POSITION stayed at 8 (end of Part 2), so the picker capped readers
+  // three parts below the chapters they could see and everything from 3.1
+  // on stayed permanently redacted. Fail loudly the next time a part lands
+  // without a matching bump.
+  it('equals the ordinal of the last authored Ferguson chapter', () => {
+    const chapters = readdirSync(join(process.cwd(), 'content/chapters'))
+      .filter((f) => /^\d+-\d+\.md$/.test(f))
+      .map((f) => f.replace(/\.md$/, '').replace('-', '.'))
+      .filter((c) => c !== '1.0');
+
+    const highest = Math.max(...chapters.map(chapterOrdinal));
+    expect(MAX_POSITION).toBe(highest);
+  });
+});
+
 describe('readPosition', () => {
   it('returns 0 when no value is stored', () => {
     expect(readPosition(storage)).toBe(0);
@@ -52,7 +72,7 @@ describe('readPosition', () => {
     expect(readPosition(storage)).toBe(0);
   });
 
-  it('clamps stored values above the v1 maximum', () => {
+  it('clamps stored values above the maximum', () => {
     storage.setItem(STORAGE_KEY, '999');
     expect(readPosition(storage)).toBe(MAX_POSITION);
   });
@@ -78,9 +98,9 @@ describe('writePosition', () => {
     expect(storage.getItem(STORAGE_KEY)).toBe('0');
   });
 
-  it('writes the maximum (8) successfully', () => {
+  it('writes the maximum successfully', () => {
     expect(writePosition(storage, MAX_POSITION)).toBe(true);
-    expect(storage.getItem(STORAGE_KEY)).toBe('8');
+    expect(storage.getItem(STORAGE_KEY)).toBe(String(MAX_POSITION));
   });
 
   it('rejects negative ordinals without writing', () => {

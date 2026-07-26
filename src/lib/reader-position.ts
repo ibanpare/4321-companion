@@ -1,8 +1,8 @@
 /**
  * Reader-position storage helpers.
  *
- * The reader's position is a single integer ordinal in [0, 8] for v1
- * (Parts 1–2): 0 = origin only, 1 = chapter 1.1, …, 8 = chapter 2.4.
+ * The reader's position is a single integer ordinal in [0, MAX_POSITION]:
+ * 0 = origin only, 1 = chapter 1.1, …, 24 = chapter 6.4.
  * Persisted client-side under `4321:rp`. No backend, no accounts.
  *
  * Functions take a `Storage`-shaped argument so they're testable with a
@@ -10,13 +10,24 @@
  *
  * NOTE: the synchronous pre-paint script in `src/layouts/Base.astro` reads
  * `4321:rp` directly (it can't import — `is:inline` bypasses Astro's
- * bundler). Keep the storage key in sync if it ever changes.
+ * bundler). Keep the storage key in sync if it ever changes. The chip
+ * hydrator in the same file receives `MAX_POSITION` through `define:vars`
+ * rather than hardcoding it, because a stale copy there silently downgrades
+ * every reader past the old ceiling to "Set position →".
  */
 
 export const STORAGE_KEY = '4321:rp';
 
 export const MIN_POSITION = 0;
-export const MAX_POSITION = 8;
+
+/**
+ * Highest reachable ordinal — the last Ferguson chapter with authored content
+ * (6.4 = (6-1)*4 + 4). Must be bumped in lockstep with every new part that
+ * lands in `content/chapters/`, or the picker silently caps readers below the
+ * content they can actually see. `reader-position.test.ts` asserts this
+ * against the shipped chapter files so the two can't drift again.
+ */
+export const MAX_POSITION = 24;
 
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
 

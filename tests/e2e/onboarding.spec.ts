@@ -66,6 +66,33 @@ test.describe('onboarding — /origin picker', () => {
     expect(stored).toBe('0');
   });
 
+  test('a deep position (6.3) is selectable, persists, and gates on the right side', async ({ page }) => {
+    // Regression guard: MAX_POSITION sat at 8 (end of Part 2) for three parts
+    // after the content shipped, so the picker stopped at 2.4 and every
+    // chapter from 3.1 on was permanently redacted with no way to reveal it.
+    await page.goto('/origin');
+
+    const select = page.locator('#position-select');
+    await select.selectOption('23');
+    await page.locator('.picker-save').click();
+
+    await expect(page.locator('#position-status')).toHaveText('Saved at ordinal 23.');
+    expect(await page.evaluate(() => localStorage.getItem('4321:rp'))).toBe('23');
+    await expect(page.locator('#position-chip')).toHaveText('Reading: 6.3 ↗');
+
+    // 6.3 is read — revealed on first paint.
+    await page.goto('/chapter/6-3');
+    const block63 = page.locator('.redacted-block[data-chapter="6.3"]');
+    await expect(block63.locator('.redacted-real')).toHaveCSS('opacity', '1');
+    await expect(block63.locator('.redacted-mono')).toBeHidden();
+
+    // 6.4 is one chapter ahead — must stay redacted.
+    await page.goto('/chapter/6-4');
+    const block64 = page.locator('.redacted-block[data-chapter="6.4"]');
+    await expect(block64.locator('.redacted-real')).toHaveCSS('opacity', '0');
+    await expect(block64.locator('.redacted-mono')).toBeVisible();
+  });
+
   test('returning visitor sees the picker pre-set to their saved position', async ({ page }) => {
     // Seed localStorage before navigation via addInitScript (mirroring
     // setReaderPosition, inlined here to keep the test independent of that

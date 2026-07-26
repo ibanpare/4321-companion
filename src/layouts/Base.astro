@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { MAX_POSITION } from '../lib/reader-position';
 
 interface Props {
   title?: string;
@@ -127,7 +128,7 @@ const fontsCss =
       tap-to-reveal handler on chapter pages can push updates without
       a page reload.
     */}
-    <script is:inline>
+    <script is:inline define:vars={{ maxPosition: MAX_POSITION }}>
       (function () {
         var chip = document.getElementById('position-chip');
         if (!chip) return;
@@ -137,7 +138,7 @@ const fontsCss =
             return;
           }
           var pos = parseInt(raw, 10);
-          if (!Number.isFinite(pos) || pos < 0 || pos > 8) {
+          if (!Number.isFinite(pos) || pos < 0 || pos > maxPosition) {
             chip.textContent = 'Set position →';
             return;
           }

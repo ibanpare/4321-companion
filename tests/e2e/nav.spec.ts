@@ -47,15 +47,15 @@ test.describe('chapter pager — prev/next', () => {
     await expect(nextMeta).toContainText(/Age \d/);
   });
 
-  test('/chapter/2-4 (last shipped) shows the "More coming" placeholder for next', async ({ page }) => {
-    await setReaderPosition(page, 8);
-    await page.goto('/chapter/2-4');
+  test('/chapter/6-4 (last shipped) shows the "More coming" placeholder for next', async ({ page }) => {
+    await setReaderPosition(page, 24);
+    await page.goto('/chapter/6-4');
 
     // No anchor for next — it's a div placeholder, not a link.
     const end = page.locator('.pager-end');
     await expect(end).toBeVisible();
     await expect(end.locator('.pager-chapter')).toHaveText('More coming');
-    await expect(end.locator('.pager-label')).toHaveText('v1 ships parts 1–2');
+    await expect(end.locator('.pager-label')).toHaveText('Parts 1–6 are live');
     // The placeholder must not be a navigable link — make sure no <a> is
     // wrapping the pager-end element.
     const isAnchor = await end.evaluate((el) => el.tagName === 'A');
@@ -125,13 +125,14 @@ test.describe('/contents — table of contents', () => {
     await expect(page.locator('.row-origin')).toBeVisible();
     await expect(page.locator('.row-origin .row-id')).toHaveText('1.0');
 
-    // v1 has parts 1-2 → 8 ferguson chapter rows.
+    // Parts 1-6 shipped → 24 ferguson chapter rows (4 per part).
     const fergusonRows = page.locator('.row:not(.row-origin)');
-    await expect(fergusonRows).toHaveCount(8);
+    await expect(fergusonRows).toHaveCount(24);
 
-    // Part 1 + Part 2 section headers visible.
-    await expect(page.getByRole('heading', { name: 'Part 1' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Part 2' })).toBeVisible();
+    // Every shipped part gets a section header.
+    for (let part = 1; part <= 6; part++) {
+      await expect(page.getByRole('heading', { name: `Part ${part}` })).toBeVisible();
+    }
   });
 
   test('chapter rows link to /chapter/X-Y and divergence-per-part links resolve', async ({ page }) => {

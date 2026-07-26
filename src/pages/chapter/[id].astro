@@ -54,15 +54,19 @@ export async function getStaticPaths() {
       e.data.chapter_type === 'ferguson' && e.data.ferguson !== null
   );
   // Book order — chapterOrdinal collapses part + ferguson into a single
-  // reading-position integer (1.1=1, 1.2=2, …, 2.4=8). Pre-computing the
+  // reading-position integer (1.1=1, 1.2=2, …, 6.4=24). Pre-computing the
   // sorted index lets us emit prev/next pointers in O(1) per page.
   const sorted = [...fergusons].sort(
     (a, b) => chapterOrdinal(a.data.chapter) - chapterOrdinal(b.data.chapter),
   );
+  // Highest part with authored chapters — drives the end-of-content
+  // placeholder so it never claims a narrower scope than what shipped.
+  const shippedParts = sorted[sorted.length - 1].data.part;
   return sorted.map((entry, i) => ({
     params: { id: entry.data.chapter.replace('.', '-') },
     props: {
       ferguson: entry.data,
+      shippedParts,
       // The first ferguson chapter's "previous" is the origin chapter
       // (/origin); after that it's the prior ferguson chapter in book
       // order. The last chapter has no next until coverage extends.
@@ -72,10 +76,11 @@ export async function getStaticPaths() {
   }));
 }
 
-const { ferguson, prev, next } = Astro.props as {
+const { ferguson, prev, next, shippedParts } = Astro.props as {
   ferguson: ResolvedFerguson;
   prev: NavRef;
   next: NavRef | null;
+  shippedParts: number;
 };
 
 const fergusonLabel = `Ferguson ${ferguson.ferguson}`;
@@ -177,7 +182,7 @@ if (ferguson.partner) {
             <div class="pager-link pager-end" aria-label="End of published chapters">
               <span class="pager-direction">Next →</span>
               <span class="pager-chapter">More coming</span>
-              <span class="pager-label">v1 ships parts 1–2</span>
+              <span class="pager-label">Parts 1–{shippedParts} are live</span>
             </div>
           )}
         </div>
