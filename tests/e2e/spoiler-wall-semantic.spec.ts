@@ -117,16 +117,17 @@ function findLeaks(chapter: string, text: string): Leak[] {
 
 type ChapterRef = { id: string; slug: string };
 
-const FERGUSON_CHAPTERS: ChapterRef[] = [
-  { id: '1.1', slug: '1-1' },
-  { id: '1.2', slug: '1-2' },
-  { id: '1.3', slug: '1-3' },
-  { id: '1.4', slug: '1-4' },
-  { id: '2.1', slug: '2-1' },
-  { id: '2.2', slug: '2-2' },
-  { id: '2.3', slug: '2-3' },
-  { id: '2.4', slug: '2-4' },
-];
+// Every shipped Ferguson chapter, parts 1-6. Generated rather than listed so
+// the sweep widens automatically when a part lands — the parts 3-6 content
+// shipped in May 2026 went unchecked for months because this was a literal.
+const SHIPPED_PARTS = 6;
+const FERGUSON_CHAPTERS: ChapterRef[] = Array.from(
+  { length: SHIPPED_PARTS * 4 },
+  (_, i) => {
+    const id = `${Math.floor(i / 4) + 1}.${(i % 4) + 1}`;
+    return { id, slug: id.replace('.', '-') };
+  },
+);
 
 test.describe('spoiler-wall — semantic forward-leak check', () => {
   test('spoiler-index schema matches what the spec expects', () => {
