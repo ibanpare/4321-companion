@@ -20,9 +20,14 @@ const fergusons = (await getCollection('chapters'))
   .sort((a, b) => chapterOrdinal(a.chapter) - chapterOrdinal(b.chapter));
 
 const positionOptions = [
-  { value: 0, label: 'Origin only — haven’t started Part 1' },
+  // slug is empty for origin — there is no chapter page to continue to.
+  { value: 0, slug: '', chapter: '', label: 'Origin only — haven’t started Part 1' },
   ...fergusons.map((f) => ({
     value: chapterOrdinal(f.chapter),
+    // Carry the destination on the option itself so the save handler never
+    // has to re-derive ordinal → chapter id on the client.
+    slug: f.chapter.replace('.', '-'),
+    chapter: f.chapter,
     label: f.chapter.endsWith('.4')
       ? `Through chapter ${f.chapter} — end of Part ${f.part}`
       : `Through chapter ${f.chapter}`,
@@ -46,7 +51,9 @@ const positionOptions = [
         <label class="picker-label" for="position-select">Reader position</label>
         <select id="position-select" name="position" class="picker-select">
           {positionOptions.map((opt) => (
-            <option value={opt.value}>{opt.label}</option>
+            <option value={opt.value} data-slug={opt.slug} data-chapter={opt.chapter}>
+              {opt.label}
+            </option>
           ))}
         </select>
         <button type="submit" class="picker-save">Save</button>
@@ -56,7 +63,10 @@ const positionOptions = [
 
     <hr class="rule" />
     <p class="tail">
-      <a href="/chapter/1-1">Continue to chapter 1.1 →</a>
+      {/* Server-renders pointing at 1.1 (correct for a first-time reader and
+          for no-JS). The hydrator below retargets it at the selected chapter
+          so it never strands a returning reader at the start of the book. */}
+      <a id="continue-link" href="/chapter/1-1">Continue to chapter 1.1 →</a>
     </p>
   </main>
 </Base>
@@ -68,24 +78,62 @@ const positionOptions = [
   const form = document.getElementById('position-form') as HTMLFormElement | null;
   const status = document.getElementById('position-status');
 
+  const continueLink = document.getElementById('continue-link') as HTMLAnchorElement | null;
+
+  /** Destination for the currently selected option, or null for origin (0). */
+  function selectedTarget(sel: HTMLSelectElement): { slug: string; chapter: string } | null {
+    const opt = sel.selectedOptions[0];
+    const slug = opt?.dataset.slug;
+    const chapter = opt?.dataset.chapter;
+    return slug && chapter ? { slug, chapter } : null;
+  }
+
   if (select && form && status) {
     select.value = String(readPosition(localStorage));
+
+    // Keep the tail link aimed at wherever the picker currently points, so a
+    // returning reader is never told to "continue to chapter 1.1".
+    const syncContinueLink = () => {
+      if (!continueLink) return;
+      const target = selectedTarget(select);
+      if (target) {
+        continueLink.href = `/chapter/${target.slug}`;
+        continueLink.textContent = `Continue to chapter ${target.chapter} →`;
+        continueLink.hidden = false;
+      } else {
+        // Origin selected: there is no chapter to continue to yet.
+        continueLink.href = '/chapter/1-1';
+        continueLink.textContent = 'Start at chapter 1.1 →';
+        continueLink.hidden = false;
+      }
+    };
+    syncContinueLink();
+    select.addEventListener('change', syncContinueLink);
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const val = Number.parseInt(select.value, 10);
       if (!Number.isFinite(val)) return;
       const ok = writePosition(localStorage, val);
-      if (ok) {
-        document.documentElement.dataset.rp = String(val);
-        window.dispatchEvent(
-          new CustomEvent('4321:position-changed', { detail: { position: val } }),
-        );
-        status.textContent =
-          val === 0 ? 'Saved. Origin only — chapters stay redacted.' : `Saved at ordinal ${val}.`;
-      } else {
+      if (!ok) {
         status.textContent = 'Could not save (browser blocked storage).';
+        return;
       }
+      document.documentElement.dataset.rp = String(val);
+      window.dispatchEvent(
+        new CustomEvent('4321:position-changed', { detail: { position: val } }),
+      );
+
+      // The picker exists to get you to your chapter, so saving goes there
+      // rather than leaving you on a settings page with a status line.
+      const target = selectedTarget(select);
+      if (target) {
+        status.textContent = `Saved at ordinal ${val}. Taking you to chapter ${target.chapter}…`;
+        window.location.assign(`/chapter/${target.slug}`);
+        return;
+      }
+      // Position 0 has nowhere to go — stay put and say so.
+      status.textContent = 'Saved. Origin only — chapters stay redacted.';
     });
   }
 </script>

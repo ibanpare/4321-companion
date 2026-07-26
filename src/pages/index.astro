@@ -14,10 +14,37 @@ import Base from '../layouts/Base.astro';
       A reader’s companion to Paul Auster’s <em>4 3 2 1</em>.
     </p>
     <p class="cta">
-      <a href="/origin">Begin by setting your position →</a>
+      <a id="home-cta" href="/origin">Begin by setting your position →</a>
+    </p>
+    {/* Hidden on the wrapper, not the link: .hero is a flex column with a
+        48px gap, so an empty-but-present <p> would leave dead space on a
+        first visit. Unhidden by the hydrator once a position exists. */}
+    <p class="cta-secondary" id="home-resume" hidden>
+      <a href="/origin">Change your position →</a>
     </p>
   </main>
 </Base>
+
+<script>
+  // A returning reader has already begun. Retarget the CTA at their chapter
+  // and demote position-setting to the secondary link, so the landing page
+  // stops sending them back to a settings screen they already filled in.
+  import { readPosition } from '../lib/reader-position';
+
+  const cta = document.getElementById('home-cta') as HTMLAnchorElement | null;
+  const resume = document.getElementById('home-resume') as HTMLElement | null;
+
+  if (cta && resume) {
+    const pos = readPosition(localStorage);
+    if (pos >= 1) {
+      const part = Math.floor((pos - 1) / 4) + 1;
+      const ferg = ((pos - 1) % 4) + 1;
+      cta.href = `/chapter/${part}-${ferg}`;
+      cta.textContent = `Resume at chapter ${part}.${ferg} →`;
+      resume.hidden = false;
+    }
+  }
+</script>
 
 <style>
   .hero {
@@ -83,6 +110,27 @@ import Base from '../layouts/Base.astro';
   }
 
   .cta a:focus-visible {
+    outline: 2px solid var(--f1);
+    outline-offset: 2px;
+  }
+
+  /* Secondary register: same link treatment, metadata scale and color, so
+     resuming stays the clear primary action on the page. */
+  .cta-secondary {
+    margin-top: -32px;
+  }
+
+  .cta-secondary a {
+    color: var(--muted);
+    font-size: 15px;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+    padding: 12px 8px;
+    display: inline-block;
+  }
+
+  .cta-secondary a:focus-visible {
     outline: 2px solid var(--f1);
     outline-offset: 2px;
   }

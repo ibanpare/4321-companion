@@ -132,23 +132,31 @@ const fontsCss =
       (function () {
         var chip = document.getElementById('position-chip');
         if (!chip) return;
+        // The chip is the only position-aware control on every page, so it
+        // resumes reading rather than opening the picker: you set a position
+        // once and return to it constantly. Changing position lives on the
+        // homepage CTA and the footer link, both pointing at /origin.
+        function unset() {
+          chip.textContent = 'Set position →';
+          chip.setAttribute('href', '/origin');
+          chip.setAttribute('aria-label', 'Set your reading position');
+        }
         function render(raw) {
-          if (raw === null) {
-            chip.textContent = 'Set position →';
-            return;
-          }
+          if (raw === null) return unset();
           var pos = parseInt(raw, 10);
-          if (!Number.isFinite(pos) || pos < 0 || pos > maxPosition) {
-            chip.textContent = 'Set position →';
-            return;
-          }
+          if (!Number.isFinite(pos) || pos < 0 || pos > maxPosition) return unset();
           if (pos === 0) {
             chip.textContent = 'Reading: origin ↗';
+            chip.setAttribute('href', '/origin');
+            chip.setAttribute('aria-label', 'You are at the origin chapter');
             return;
           }
           var part = Math.floor((pos - 1) / 4) + 1;
           var ferg = ((pos - 1) % 4) + 1;
-          chip.textContent = 'Reading: ' + part + '.' + ferg + ' ↗';
+          var id = part + '.' + ferg;
+          chip.textContent = 'Reading: ' + id + ' ↗';
+          chip.setAttribute('href', '/chapter/' + part + '-' + ferg);
+          chip.setAttribute('aria-label', 'Resume reading at chapter ' + id);
         }
         try {
           render(localStorage.getItem('4321:rp'));
@@ -171,6 +179,11 @@ const fontsCss =
     <footer class="site-footer">
       <hr aria-hidden="true" />
       <p>
+        {/* The header chip resumes reading, so the position picker needs a
+            persistent home of its own. Footer keeps it out of the way
+            without stranding it on the homepage. */}
+        <a href="/origin">Change reading position</a>
+        <span class="dot" aria-hidden="true">·</span>
         <span>MIT (code)</span>
         <span class="dot" aria-hidden="true">·</span>
         <span>CC BY-NC-SA 4.0 (content)</span>
@@ -357,6 +370,24 @@ const fontsCss =
       .site-footer .dot {
         margin: 0 8px;
         opacity: 0.6;
+      }
+
+      /* The footer is otherwise all plain text, so the position link needs an
+         underline to read as interactive rather than as another license note. */
+      .site-footer a {
+        color: var(--ink);
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+        /* 44px touch target without disturbing the one-line footer flow. */
+        display: inline-block;
+        padding: 12px 4px;
+        margin: -12px 0;
+      }
+
+      .site-footer a:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
       }
 
       @media (max-width: 480px) {
