@@ -129,7 +129,13 @@ for (const f of siblings) byFerguson[f.ferguson] = f;
 
 <style>
   .divergence {
-    max-width: 1280px;
+    /* The 100% clamp is load-bearing. As a flex item of the column-flex body,
+       this element stretched to its own 1280px cap instead of the viewport,
+       so a 390px phone got a 1280px page and every divergence view scrolled
+       sideways as one block — the four-column grid never got to be the thing
+       that scrolls. min() keeps the desktop cap and hands overflow back to
+       .grid, which opted into it with overflow-x: auto below. */
+    max-width: min(1280px, 100%);
     margin: 64px auto 96px;
     padding: 0 80px;
   }

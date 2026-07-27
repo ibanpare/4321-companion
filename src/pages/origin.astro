@@ -140,7 +140,11 @@ const positionOptions = [
 
 <style>
   .origin {
-    max-width: 72ch;
+    /* min(…, 100%), not a bare ch value. `margin: … auto` makes this flex
+       item of the column-flex body opt out of align-items: stretch, so it
+       sizes to fit-content and the max-width becomes its actual width —
+       72ch is ~367px, which overflowed every phone narrower than that. */
+    max-width: min(72ch, 100%);
     margin: 96px auto;
     padding: 0 24px;
   }
@@ -214,6 +218,13 @@ const positionOptions = [
   }
 
   .picker-select {
+    /* A <select> sizes to its widest <option>, and the longest one here is
+       "Through chapter 3.4 — end of Part 3" at ~319px. Without a clamp it
+       pushed past the right edge on a 320px screen. min-width:0 is needed
+       too: as a flex item of .picker-form it otherwise floors at that same
+       intrinsic width and ignores max-width. */
+    max-width: 100%;
+    min-width: 0;
     font-family: var(--font-body);
     font-size: 16px;
     line-height: 1.55;

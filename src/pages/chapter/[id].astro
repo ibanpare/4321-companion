@@ -196,7 +196,9 @@ if (ferguson.partner) {
 
 <style define:vars={{ fergusonAccent: `var(--f${Astro.props.ferguson.ferguson})` }}>
   .chapter {
-    max-width: 64ch;
+    /* min(…, 100%) — see .origin. Auto margins disable stretch on this flex
+       item, so a bare 64ch would become the used width on narrow screens. */
+    max-width: min(64ch, 100%);
     margin: 64px auto 96px;
     padding: 0 24px 0 40px;
   }
@@ -415,6 +417,21 @@ if (ferguson.partner) {
     }
     .pager-next, .pager-end {
       text-align: left;
+    }
+    /* The two-column family list is sized by its widest <dt>, and relation
+       strings run long ("stepcousin (Daniel and Liz's daughter); former
+       girlfriend"), so the max-content track shoved every <dd> off-screen.
+       Stack the pairs instead: label above value, which is the natural
+       reading order on a narrow column anyway. */
+    .family {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0;
+    }
+    .family dt {
+      margin-top: 12px;
+    }
+    .family dt:first-of-type {
+      margin-top: 0;
     }
   }
 </style>
