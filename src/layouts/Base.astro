@@ -243,6 +243,17 @@ const fontsCss =
 
       body > main {
         flex: 1;
+        /* Every page's main carries `margin: … auto` for centering, and auto
+           cross-axis margins make a flex item opt out of align-items:stretch.
+           Without stretch it shrink-to-fits, which broke two ways: its
+           max-width became its used width (1280px divergence pages on a
+           390px phone), and on /contents the `1fr` grid track resolved
+           against zero free space, collapsing main to 0 and dumping its
+           children flush against the screen edge. An explicit width restores
+           block behaviour: fill the line, let each page's max-width clamp,
+           let the auto margins centre what's left. */
+        width: 100%;
+        min-width: 0;
       }
 
       /* Spoiler-gated metadata. Hidden by default in the rendered DOM;
@@ -394,10 +405,16 @@ const fontsCss =
         .site-header {
           padding: 16px 20px;
           font-size: 11px;
+          /* Masthead plus three nav links stops fitting on one line around
+             340px and pushed "Source" past the right edge on every page.
+             Let the bar wrap instead of overflowing. */
+          flex-wrap: wrap;
+          gap: 8px 16px;
         }
 
         .site-header nav {
           gap: 16px;
+          flex-wrap: wrap;
         }
 
         .site-footer {

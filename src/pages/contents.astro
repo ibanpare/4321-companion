@@ -48,8 +48,8 @@ function chapterMeta(f: ResolvedFerguson): string {
 ---
 
 <Base title="Contents">
-  <main id="main" class="contents">
-    <header class="contents-head">
+  <main id="main" class="toc">
+    <header class="toc-head">
       <p class="eyebrow">Table of contents</p>
       <h1 class="display">Where everyone is.</h1>
       <p class="lede">
@@ -94,13 +94,20 @@ function chapterMeta(f: ResolvedFerguson): string {
 </Base>
 
 <style>
-  .contents {
-    max-width: 96ch;
+  /* Named .toc, NOT .contents. Tailwind ships a `.contents` utility that sets
+     `display: contents`, which removed this element's box entirely: padding
+     never applied, width computed to 0, and the rows rendered flush against
+     both screen edges. The scoped rule below never set `display`, so the
+     utility won every time. Do not rename this back. */
+  .toc {
+    /* min(…, 100%) — see .origin. Auto margins disable stretch on this flex
+       item, so a bare 96ch would become the used width on narrow screens. */
+    max-width: min(96ch, 100%);
     margin: 64px auto 96px;
     padding: 0 24px;
   }
 
-  .contents-head {
+  .toc-head {
     margin-bottom: 64px;
   }
 
@@ -185,7 +192,12 @@ function chapterMeta(f: ResolvedFerguson): string {
     column-gap: 16px;
     row-gap: 4px;
     padding: 12px 8px;
-    margin: 0 -8px 8px;
+    /* No horizontal bleed. The -8px each side existed so the hover background
+       extended past the text, but it pushed every row past both viewport
+       edges and scrolled the whole table of contents sideways. The hover
+       background starting at the text edge is a fair trade for a page that
+       doesn't scroll. */
+    margin: 0 0 8px;
     color: var(--ink);
     text-decoration: none;
     border-radius: 0;
