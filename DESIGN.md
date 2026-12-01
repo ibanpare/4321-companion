@@ -208,6 +208,4 @@ Cost to consider: Redaction carries a specific political / art-world history (pr
 
 ## Artifacts
 
-- Preview HTML (real fonts, all sections): `~/.gstack/projects/ibanpare-4321-companion-app/designs/design-system-20260423/preview.html`
-- Approved snapshot: `~/.gstack/projects/ibanpare-4321-companion-app/designs/design-system-20260423/approved.json`
 - Research screenshots: `/tmp/4321-research-20260423/` (ephemeral; regenerate from `/design-consultation` research step if needed)

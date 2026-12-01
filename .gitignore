@@ -44,3 +44,7 @@ Thumbs.db
 
 # gstack scratch (per-project artifacts, not source)
 .gstack/
+
+# Pipeline review logs: local only (contain short source snippets)
+content/chapters/_reviews/
+content/chapters/_escalations/

@@ -8,7 +8,7 @@ Open-source companion web app for readers of Paul Auster's 2017 novel *4 3 2 1*.
 
 - **Stack:** Astro + Content Collections + Zod + Tailwind. Static site. Deployed to Cloudflare Pages.
 - **Licenses:** MIT (code), CC BY-NC-SA 4.0 (content).
-- **v1 scope:** Parts 1–2 (8 chapters) — see the approved design doc at `~/.gstack/projects/ibanpare-4321-companion-app/ivan.parenti-main-design-20260423-155146.md` for full context.
+- **Scope:** Parts 1–6 covered so far (25 chapter notes); Part 7 is next.
 
 ## Design System
 
