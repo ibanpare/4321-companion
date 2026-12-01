@@ -87,7 +87,7 @@ If Paul Auster, his estate, or Henry Holt and Co. send a takedown request:
 "Fair use" is a posture, not a shield. This runbook exists because a takedown is a realistic outcome, not a surprise.
 
 **Contact for DMCA and other legal correspondence:** open an issue at
-<https://github.com/ibanpare/4321-companion-app/issues> with the label
+<https://github.com/ibanpare/4321-companion/issues> with the label
 `legal`. Issues are publicly readable; if you'd prefer a private channel,
 use GitHub's official DMCA takedown process at
 <https://github.com/contact/dmca> — it routes the notice to the repo
