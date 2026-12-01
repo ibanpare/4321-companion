@@ -12,12 +12,12 @@ Not affiliated with the author or publisher. A reader-made critical companion, n
 - **Divergence view** — a single screen showing all four Fergusons at the same chapter index. Auster's argument about contingency becomes something you can see at a glance.
 - **Strict spoiler wall** — you set your reading position; nothing beyond it is visible. A client-side, honor-system wall (see "Spoiler wall" below).
 
-Scope of content: **Parts 1–2 only in v1** (8 chapters). Coverage will extend part by part after launch.
+Scope of content: **Parts 1–6 so far** (the origin chapter plus 24 chapters). Part 7 is next.
 
 ## Status
 
-v1 in progress — Parts 1–2 (8 chapters) covered. `main` is the deployed
-site. Next parts add coverage incrementally.
+Parts 1–6 covered (25 chapter notes). `main` is the deployed site.
+Part 7 is next.
 
 ## How to obtain a source copy of the novel
 
@@ -97,7 +97,7 @@ owner without exposing your email in this repo.
 
 Full stack and build order live in `CLAUDE.md` and in the approved design
 doc. Tooling: Astro 6, Tailwind 4, Vitest (unit), Playwright (E2E),
-deployed to Cloudflare Pages on push to `main`.
+deployed to Cloudflare Workers on push to `main`.
 
 ```sh
 npm install
