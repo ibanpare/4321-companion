@@ -1,6 +1,8 @@
 # 4 3 2 1 Companion
 
-An open-source companion web app for readers of Paul Auster's novel *4 3 2 1* (2017). Answers "which Ferguson am I on right now?" without spoiling what hasn't happened yet, and shows a side-by-side view of all four parallel lives at the same chapter index.
+An open-source companion web app for readers of Paul Auster's novel *4 3 2 1* (2017).
+
+**Live site:** <https://4321-companion-app.parenti-ivan.workers.dev> Answers "which Ferguson am I on right now?" without spoiling what hasn't happened yet, and shows a side-by-side view of all four parallel lives at the same chapter index.
 
 Not affiliated with the author or publisher. A reader-made critical companion, non-commercial, built with care.
 
